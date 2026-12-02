@@ -1,17 +1,19 @@
 # Centillion plugin
 
-Build, test and run [Centillion](https://cntillion.com) AI agents for phone
-calls and chats from your AI assistant. The plugin connects the assistant to
+Build, test and run [Centillion](https://cntillion.com) AI agent swarms for
+phone calls, SMS, WhatsApp, chat and email from your AI assistant. The plugin connects the assistant to
 Centillion's MCP server (`https://app.cntillion.com/mcp`) and adds two skills:
 
 - `setup-centillion` connects the assistant, signs you in or creates your
   account, and builds your first agent with you. The same guide is published
   at https://cntillion.com/SKILL.md.
 - `build-centillion-agent` covers changing an agent in depth: drafts,
-  workflows, tools, tests, branches and approvals.
+  workflows, tools, tests, branches and publishing.
 
-Publishing, traffic changes, phone numbers, batch calls and campaigns wait for
-a person's approval in the dashboard.
+Publishing, traffic changes, phone numbers, batch calls and campaigns run when
+you ask for them, unless a workspace owner turns that off in **Workspace
+settings → AI assistants**; then they wait for a person's approval in the
+dashboard. Webhook endpoint changes always wait.
 
 ## Quick start from any coding agent
 

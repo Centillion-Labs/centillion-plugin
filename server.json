@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.cntillion/centillion",
   "title": "Centillion",
-  "description": "Build and test Centillion AI agents. Publishing waits for a person's approval.",
+  "description": "Build, test and run Centillion AI agent swarms for calls and messages.",
   "version": "1.0.0",
   "websiteUrl": "https://cntillion.com/docs/developer-guides/mcp",
   "remotes": [

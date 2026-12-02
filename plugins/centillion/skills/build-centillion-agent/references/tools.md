@@ -329,7 +329,7 @@ How an agent's conversations are split between its branches now, and each change
 
 ### `preview_merge` — Preview merge
 
-Show what merging one branch into another would change on the target, without merging: each setting that would change with its value before and after, and the settings both branches changed differently (conflictPaths), with which side they would take (conflictsTake). request_merge asks a person to merge. Values of a test made from a customer conversation are left out unless the workspace allows AI assistants to read conversations.
+Show what merging one branch into another would change on the target, without merging: each setting that would change with its value before and after, and the settings both branches changed differently (conflictPaths), with which side they would take (conflictsTake). request_merge does the merge. Values of a test made from a customer conversation are left out unless the workspace allows AI assistants to read conversations.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -721,7 +721,7 @@ Change your draft of an agent's settings on a branch: instructions, guardrails, 
 
 ### `edit_agent_text` — Edit agent text
 
-Replace an exact passage in your draft of an agent's instructions, guardrails or greeting on a branch (Main when left out), leaving the rest as it is. Read the text first with read_agent_text and send its revision and fingerprint: the edit is refused if the text or the branch changed since, or if find does not appear exactly expectedOccurrences times. Saved in your draft, like update_agent_draft: nothing reaches a conversation until request_publish is approved.
+Replace an exact passage in your draft of an agent's instructions, guardrails or greeting on a branch (Main when left out), leaving the rest as it is. Read the text first with read_agent_text and send its revision and fingerprint: the edit is refused if the text or the branch changed since, or if find does not appear exactly expectedOccurrences times. Saved in your draft, like update_agent_draft: nothing reaches a conversation until request_publish publishes it.
 
 *Overwrites.*
 
@@ -738,7 +738,7 @@ Replace an exact passage in your draft of an agent's instructions, guardrails or
 
 ### `append_agent_text` — Append agent text
 
-Add a passage at the end of your draft of an agent's instructions, guardrails or greeting on a branch (Main when left out). Read the text first with read_agent_text and send its revision and fingerprint: the append is refused if the text or the branch changed since. Saved in your draft, like update_agent_draft: nothing reaches a conversation until request_publish is approved.
+Add a passage at the end of your draft of an agent's instructions, guardrails or greeting on a branch (Main when left out). Read the text first with read_agent_text and send its revision and fingerprint: the append is refused if the text or the branch changed since. Saved in your draft, like update_agent_draft: nothing reaches a conversation until request_publish publishes it.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -752,7 +752,7 @@ Add a passage at the end of your draft of an agent's instructions, guardrails or
 
 ### `save_draft_configuration` — Save draft configuration
 
-Replace your draft of an agent's configuration on a branch (Main when left out) with the whole configuration get_agent_configuration returned, changed. Send its revision and fingerprint: the save is refused if the branch or your configuration changed since you read it. It is checked as the developer API checks a draft: every action, tool, test, criterion and source must belong to this agent or its workspace. Keep masks such as •••••••• as they were read to keep the stored secrets; a new secret value is never sent here, so add one in the dashboard. Knowledge sources keep the text they were saved with and can be left out, not added. A test made from a customer conversation is kept as it is, or left out. Nothing is published: it reaches no conversation until request_publish is approved.
+Replace your draft of an agent's configuration on a branch (Main when left out) with the whole configuration get_agent_configuration returned, changed. Send its revision and fingerprint: the save is refused if the branch or your configuration changed since you read it. It is checked as the developer API checks a draft: every action, tool, test, criterion and source must belong to this agent or its workspace. Keep masks such as •••••••• as they were read to keep the stored secrets; a new secret value is never sent here, so add one in the dashboard. Knowledge sources keep the text they were saved with and can be left out, not added. A test made from a customer conversation is kept as it is, or left out. Nothing is published: it reaches no conversation until request_publish publishes it.
 
 *Overwrites.*
 
@@ -777,7 +777,7 @@ Throw away your own draft of an agent on a branch (Main when left out), so what 
 
 ### `set_agent_tools` — Set agent tools
 
-Give an agent workspace tools, or take them away, in your draft of a branch (Main when left out). An added tool is copied into the draft as it is set up now, with its secrets kept; a tool you can't see in list_tools can't be added. A removed tool leaves the draft's copy, so adding it back copies its current setup. A tool a specialist uses stays for that specialist. Nothing is published: the agent uses the change once request_publish is approved.
+Give an agent workspace tools, or take them away, in your draft of a branch (Main when left out). An added tool is copied into the draft as it is set up now, with its secrets kept; a tool you can't see in list_tools can't be added. A removed tool leaves the draft's copy, so adding it back copies its current setup. A tool a specialist uses stays for that specialist. Nothing is published: the agent uses the change once request_publish publishes it.
 
 *Overwrites.*
 
@@ -824,7 +824,7 @@ Pull Main's changes into a quiet branch as its next version: one other than Main
 
 ### `open_merge_proposal` — Open merge proposal
 
-Open a merge proposal, as you, to merge one of an agent's branches into another, optionally with reviewers from list_reviewers, as Create proposal on the agent's Proposals tab does. It is refused when the branch has nothing new for the target, or when an open proposal already merges the same two branches. Nothing is merged: Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge asks a person to merge it. preview_merge shows what a merge would change. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
+Open a merge proposal, as you, to merge one of an agent's branches into another, optionally with reviewers from list_reviewers, as Create proposal on the agent's Proposals tab does. It is refused when the branch has nothing new for the target, or when an open proposal already merges the same two branches. Nothing is merged: Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge merges it. preview_merge shows what a merge would change. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -837,7 +837,7 @@ Open a merge proposal, as you, to merge one of an agent's branches into another,
 
 ### `update_merge_proposal` — Update merge proposal
 
-Close a merge proposal without merging it, reopen a closed one, or set who reviews it, as the proposal's page does. Removing a reviewer takes their review away, an approval included. Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge asks a person to merge it. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
+Close a merge proposal without merging it, reopen a closed one, or set who reviews it, as the proposal's page does. Removing a reviewer takes their review away, an approval included. Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge merges it. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
 
 *Overwrites.*
 
@@ -870,7 +870,7 @@ Ask teammates from list_reviewers to review an open merge proposal: they are add
 
 ### `save_workflow` — Save workflow
 
-Replace a branch's workflow, checked as the dashboard checks it. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) it becomes the branch's next version at once, and earlier versions stay available. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft) and reaches nobody until request_publish is approved. Refused while a launched batch of calls on the branch has not finished.
+Replace a branch's workflow, checked as the dashboard checks it. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) it becomes the branch's next version at once, and earlier versions stay available. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft) and reaches nobody until request_publish publishes it. Refused while a launched batch of calls on the branch has not finished.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -882,7 +882,7 @@ Replace a branch's workflow, checked as the dashboard checks it. On a branch oth
 
 ### `add_workflow_step` — Add workflow step
 
-Add one step to a branch's workflow, as the workflow builder adds it, optionally connected from an existing step, checked as the dashboard checks a workflow. The answer has the new step and its id. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish is approved; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
+Add one step to a branch's workflow, as the workflow builder adds it, optionally connected from an existing step, checked as the dashboard checks a workflow. The answer has the new step and its id. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish publishes it; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -898,7 +898,7 @@ Add one step to a branch's workflow, as the workflow builder adds it, optionally
 
 ### `connect_workflow_steps` — Connect workflow steps
 
-Connect two steps of a branch's workflow, as dragging between them in the builder does, with the condition that moves the conversation. A step's connections are tried in the order they were added. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish is approved; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
+Connect two steps of a branch's workflow, as dragging between them in the builder does, with the condition that moves the conversation. A step's connections are tried in the order they were added. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish publishes it; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -913,7 +913,7 @@ Connect two steps of a branch's workflow, as dragging between them in the builde
 
 ### `update_workflow_step` — Update workflow step
 
-Change some of one workflow step's settings on a branch, as its panel in the builder does; a setting you send replaces the old one whole. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish is approved; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
+Change some of one workflow step's settings on a branch, as its panel in the builder does; a setting you send replaces the old one whole. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish publishes it; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
 
 *Overwrites.*
 
@@ -928,7 +928,7 @@ Change some of one workflow step's settings on a branch, as its panel in the bui
 
 ### `update_workflow_edge` — Update workflow edge
 
-Change one connection of a branch's workflow: the steps it joins or its forward and backward conditions, as its panel in the builder does. A connection keeps at least one of the two. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish is approved; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
+Change one connection of a branch's workflow: the steps it joins or its forward and backward conditions, as its panel in the builder does. A connection keeps at least one of the two. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish publishes it; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
 
 *Overwrites.*
 
@@ -946,7 +946,7 @@ Change one connection of a branch's workflow: the steps it joins or its forward 
 
 ### `delete_workflow_element` — Delete workflow element
 
-Remove one step, with its connections, or one connection from a branch's workflow, as deleting it in the builder does. A workflow's Start stays. Earlier versions keep the workflow as they had it. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish is approved; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
+Remove one step, with its connections, or one connection from a branch's workflow, as deleting it in the builder does. A workflow's Start stays. Earlier versions keep the workflow as they had it. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) the change is the branch's next version at once. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft), which reaches nobody until request_publish publishes it; get_agent_configuration reads your draft's workflow. Refused while a launched batch of calls on the branch has not finished.
 
 *Overwrites.*
 
@@ -961,7 +961,7 @@ Remove one step, with its connections, or one connection from a branch's workflo
 
 ### `save_procedure` — Save procedure
 
-Create one of an agent's procedures, or replace one whole with procedureId, in your draft of a branch (Main when left out), checked as the editor checks it and as a publish would: a structured procedure's steps, the tools and procedures it names, and no procedure calling itself in a circle. An agent has up to 100. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Create one of an agent's procedures, or replace one whole with procedureId, in your draft of a branch (Main when left out), checked as the editor checks it and as a publish would: a structured procedure's steps, the tools and procedures it names, and no procedure calling itself in a circle. An agent has up to 100. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Overwrites.*
 
@@ -975,7 +975,7 @@ Create one of an agent's procedures, or replace one whole with procedureId, in y
 
 ### `delete_procedure` — Delete procedure
 
-Take a procedure out of your draft of an agent on a branch (Main when left out). Published versions keep it until your draft is published; one your draft added is gone. Refused while another active procedure calls it. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Take a procedure out of your draft of an agent on a branch (Main when left out). Published versions keep it until your draft is published; one your draft added is gone. Refused while another active procedure calls it. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Overwrites.*
 
@@ -999,7 +999,7 @@ Undo your draft's changes to one procedure on a branch (Main when left out): it 
 
 ### `update_system_tool` — Update system tool
 
-Turn one of an agent's built-in tools on or off, or change its settings, in your draft of a branch (Main when left out), checked as the agent's Tools panel checks it: a transfer tool needs at least one rule with a condition and an agent of this workspace or a number to call, Update state needs at least one update, and a new voicemail message is refused where the workspace handles regulated data. get_agent_configuration shows the current ones in settings.displaySettings.systemTools. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Turn one of an agent's built-in tools on or off, or change its settings, in your draft of a branch (Main when left out), checked as the agent's Tools panel checks it: a transfer tool needs at least one rule with a condition and an agent of this workspace or a number to call, Update state needs at least one update, and a new voicemail message is refused where the workspace handles regulated data. get_agent_configuration shows the current ones in settings.displaySettings.systemTools. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Overwrites.*
 
@@ -1012,7 +1012,7 @@ Turn one of an agent's built-in tools on or off, or change its settings, in your
 
 ### `update_agent_behavior` — Update agent behavior
 
-Change how an agent behaves in your draft of a branch (Main when left out), as its Behavior and voice delivery settings save it: tone, the default manner, timezone, extra languages, per-channel reply length and format, and on calls spoken numbers, pronunciation hints, expressive delivery and its tags, language presets with their openings, how soon it answers, and background sound. Only what you send changes. Language presets and pronunciation dictionaries apply only with a compatible Custom speech voice. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Change how an agent behaves in your draft of a branch (Main when left out), as its Behavior and voice delivery settings save it: tone, the default manner, timezone, extra languages, per-channel reply length and format, and on calls spoken numbers, pronunciation hints, expressive delivery and its tags, language presets with their openings, how soon it answers, and background sound. Only what you send changes. Language presets and pronunciation dictionaries apply only with a compatible Custom speech voice. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Overwrites.*
 
@@ -1035,7 +1035,7 @@ Change how an agent behaves in your draft of a branch (Main when left out), as i
 
 ### `save_agent_variables` — Save agent variables
 
-Set the test values of an agent's variables, the {{name}} placeholders in its texts, tools and workflow, in your draft of a branch (Main when left out), as the dashboard's Vars saves them. Preview, tests and test calls fill placeholders with them; no conversation with a customer ever falls back to them, so keep real customer data and secrets out (a name starting with secret__ is refused). The answer lists every variable the draft uses with its test value. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Set the test values of an agent's variables, the {{name}} placeholders in its texts, tools and workflow, in your draft of a branch (Main when left out), as the dashboard's Vars saves them. Preview, tests and test calls fill placeholders with them; no conversation with a customer ever falls back to them, so keep real customer data and secrets out (a name starting with secret__ is refused). The answer lists every variable the draft uses with its test value. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Overwrites.*
 
@@ -1048,7 +1048,7 @@ Set the test values of an agent's variables, the {{name}} placeholders in its te
 
 ### `create_pronunciation_dictionary` — Create pronunciation dictionary
 
-Make a pronunciation dictionary from rules, as importing a lexicon in the agent's voice settings does, and add it to your draft of the agent on a branch (Main when left out), after the ones it has. The voice provider keeps the rules. An agent has up to three dictionaries; it needs a plan with voice, and a workspace that handles regulated data cannot make one. They apply only with a compatible Custom speech voice. Saved in your draft, which reaches no conversation until request_publish is approved. Test it with run_tests.
+Make a pronunciation dictionary from rules, as importing a lexicon in the agent's voice settings does, and add it to your draft of the agent on a branch (Main when left out), after the ones it has. The voice provider keeps the rules. An agent has up to three dictionaries; it needs a plan with voice, and a workspace that handles regulated data cannot make one. They apply only with a compatible Custom speech voice. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
 *Reaches outside the workspace.*
 
@@ -1061,7 +1061,7 @@ Make a pronunciation dictionary from rules, as importing a lexicon in the agent'
 
 ### `update_voice_settings` — Update voice settings
 
-Change some of a branch's voice settings, checked as the dashboard's Voice card checks them. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) they become the branch's next version at once. On Main or a branch something answers from, they go into your draft on that branch (savedAs draft) and reach nobody until request_publish is approved. Refused while a launched batch of calls on the branch has not finished. Recordings and call limits are shared by every branch: ask for them with request_voice_shared_settings.
+Change some of a branch's voice settings, checked as the dashboard's Voice card checks them. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) they become the branch's next version at once. On Main or a branch something answers from, they go into your draft on that branch (savedAs draft) and reach nobody until request_publish publishes them. Refused while a launched batch of calls on the branch has not finished. Recordings and call limits are shared by every branch: ask for them with request_voice_shared_settings.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1305,7 +1305,7 @@ Train an agent on its knowledge in the dashboard editor again, as Retry training
 
 ### `create_email_sender` — Create email sender
 
-Give an agent its generated email address, as its Email settings do: Helpdesk for the mail it receives, then the address, with its replies off. An agent that has an address keeps it. A Messages · Send action sends email only from an address whose replies are on (status ACTIVE), and turning them on reaches customers, so ask for it with request_channel_activation, which a person approves; until then the send answers no_sender.
+Give an agent its generated email address, as its Email settings do: Helpdesk for the mail it receives, then the address, with its replies off. An agent that has an address keeps it. A Messages · Send action sends email only from an address whose replies are on (status ACTIVE), and turning them on reaches customers, so turn them on with request_channel_activation; until then the send answers no_sender.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1375,7 +1375,7 @@ Comment on one message of a conversation an issue is about, as you, the way a co
 
 ### `create_batch_call` — Create batch call
 
-Set up a batch of outbound calls as a draft that calls nobody, as the batch call API's create request does without launch: the agent, how the calls are placed, the start and up to 1,000 recipients, with the API's checks on the plan, the calling number or WhatsApp account, the branch and the recipients. Consent stays unconfirmed: the person who approves the launch agrees to the outbound terms. The answer says whether it could launch as it is (launch) and how to ask for that with request_batch_launch. The draft shows on the agent's Outbound page, and a branch it calls with counts as answering from it, so workflow and voice changes there go into your draft.
+Set up a batch of outbound calls as a draft that calls nobody, as the batch call API's create request does without launch: the agent, how the calls are placed, the start and up to 1,000 recipients, with the API's checks on the plan, the calling number or WhatsApp account, the branch and the recipients. Consent stays unconfirmed: whoever launches it agrees to the outbound terms. The answer says whether it could launch as it is (launch) and how to launch it with request_batch_launch. The draft shows on the agent's Outbound page, and a branch it calls with counts as answering from it, so workflow and voice changes there go into your draft.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1399,11 +1399,11 @@ Cancel a running, scheduled or paused batch of outbound calls, as Cancel on its 
 
 ## Running campaigns
 
-A campaign calls people, so `create_campaign` sets one up and returns an approval link. Once a person launches it, the others steer it.
+A campaign calls people. `create_campaign` sets one up and launches it at once, unless the workspace makes launches wait for a person; then it returns an approval link. Once it runs, the others steer it.
 
 ### `create_campaign` — Create campaign
 
-Set up a Campaigns page campaign with its leads, as the Campaigns API's create request takes them: the agent, a phone number or WhatsApp account, up to 1,000 recipients, the start, the lead policy groups to use instead of the workspace's, and keepOpen for one that takes leads later. Nobody is called yet: the campaign is saved as a draft and this returns a link where a person approves its launch, agreeing to the outbound terms as they do. A WhatsApp template is checked with Meta now.
+Set up a Campaigns page campaign with its leads, as the Campaigns API's create request takes them: the agent, a phone number or WhatsApp account, up to 1,000 recipients, the start, the lead policy groups to use instead of the workspace's, and keepOpen for one that takes leads later, then launch it. The campaign is saved as a draft that calls nobody, and its launch is the request. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. A launch takes the agreement of whoever launches it to the outbound communications terms: until you have accepted them, the launch waits for a person who has. A WhatsApp template is checked with Meta now.
 
 *Reaches outside the workspace.*
 
@@ -1426,7 +1426,7 @@ Set up a Campaigns page campaign with its leads, as the Campaigns API's create r
 
 ### `add_campaign_leads` — Add campaign leads
 
-Add leads to a campaign created with keepOpen that has not finished. A person approved that campaign's launch knowing it takes leads later, so new leads are called like the others, inside the calling windows. Only an open campaign takes leads.
+Add leads to a campaign created with keepOpen that has not finished. Its launch covered leads added later, so new leads are called like the others, inside the calling windows. Only an open campaign takes leads.
 
 *Reaches outside the workspace.*
 
@@ -1463,13 +1463,13 @@ Cancel a campaign that has not finished: it calls nobody else, every waiting lea
 | --- | --- | --- | --- |
 | `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
 
-## Asking for approval
+## Changes that reach customers or cost money
 
-Each request tool checks the request the way the dashboard would, then returns a link where an Owner or Member approves or declines it. Nothing changes until then; requests expire after 24 hours.
+Each request tool checks the change the way the dashboard would and records it. Then it makes the change at once and answers `"status": "applied"` with what it did. It answers `"status": "waiting_for_approval"` with a link instead when a workspace owner turned off the switch for its group in Workspace settings → AI assistants ("Agent changes apply at once", or "Calls, launches, numbers and deletions apply at once"), or when a check stopped it (`reason` says why). A person whose role can change agents then approves or declines it at that link, and nothing changes until they do; a waiting request expires after 24 hours. Webhook endpoint changes always wait.
 
 ### `request_publish` — Request publish
 
-Ask for your draft on a branch to be published as its next version. Nothing is published yet: this returns a link where a person approves or declines it, and shows them the changes and the test runs made on this exact draft with run_tests.
+Publish your draft on a branch as its next version. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer, and the request's page, list the test runs made on this exact draft with run_tests.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1479,7 +1479,7 @@ Ask for your draft on a branch to be published as its next version. Nothing is p
 
 ### `request_traffic_change` — Request traffic change
 
-Ask for an agent's conversations to be split between its branches. Nothing changes yet: this returns a link where a person approves or declines it. Each branch keeps the version it has now; if one gets a new version first, the request can no longer run.
+Split an agent's conversations between its branches. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Each branch keeps the version it has now; if one gets a new version before the change runs, it can no longer run.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1488,7 +1488,7 @@ Ask for an agent's conversations to be split between its branches. Nothing chang
 
 ### `request_batch_launch` — Request batch launch
 
-Ask for a batch of outbound calls to be launched as it is set up now. Nothing is called yet: this returns a link where a person approves or declines it. If the batch is edited before then, the request can no longer run.
+Launch a batch of outbound calls as it is set up now. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. A launch takes the agreement of whoever launches it to the outbound communications terms, which stand for the recipients' consent: until you have accepted them on a batch's page in Outbound, the request waits for a person who has. If the batch is edited before it runs, it can no longer run.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1496,7 +1496,7 @@ Ask for a batch of outbound calls to be launched as it is set up now. Nothing is
 
 ### `request_archive` — Request archive
 
-Ask for a branch or a workspace tool to be archived. Nothing is archived yet: this returns a link where a person approves or declines it.
+Archive a branch or a workspace tool. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Archiving a tool takes admin access to it: without it, the request waits for a tool admin or a workspace owner.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1504,7 +1504,7 @@ Ask for a branch or a workspace tool to be archived. Nothing is archived yet: th
 
 ### `request_phone_number` — Request phone number
 
-Ask to buy a US local phone number from Centillion for an agent, at the monthly price it is offered at, paid from the workspace's prepaid credits. Nothing is bought yet: this returns a link where a person approves or declines it, and the number and its price. A bought number answers calls once request_phone_assignment assigns it. Numbers from another carrier are imported in the dashboard, since that takes the carrier's credentials.
+Buy a US local phone number from Centillion for an agent, at the monthly price it is offered at, paid from the workspace's prepaid credits. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer names the number and its price. A bought number answers calls once request_phone_assignment assigns it. Numbers from another carrier are imported in the dashboard, since that takes the carrier's credentials.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1516,7 +1516,7 @@ Ask to buy a US local phone number from Centillion for an agent, at the monthly 
 
 ### `request_phone_assignment` — Request phone assignment
 
-Ask for a workspace phone number to answer for an agent, and optionally for one of its branches. Nothing changes yet: this returns a link where a person approves or declines it. If the number is moved, or the pinned branch gets a new version, before then, the request can no longer run.
+Have a workspace phone number answer for an agent, and optionally for one of its branches. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If the number is moved, or the pinned branch gets a new version, before it runs, it can no longer run.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1526,7 +1526,7 @@ Ask for a workspace phone number to answer for an agent, and optionally for one 
 
 ### `request_voice_shared_settings` — Request shared voice settings
 
-Ask to change an agent's recording retention or call limits, which every branch shares and which take effect at once, outside any version. Nothing changes yet: this returns a link where a person approves or declines it. If any of these settings is changed before then, the request can no longer run.
+Change an agent's recording retention or call limits, which every branch shares and which take effect at once, outside any version. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If any of these settings is changed before it runs, it can no longer run.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1535,7 +1535,7 @@ Ask to change an agent's recording retention or call limits, which every branch 
 
 ### `request_channel_activation` — Request channel activation
 
-Ask to turn on automatic replies from an agent's paused email sender, so the agent starts answering the emails it receives. Nothing is sent yet: this returns a link where a person approves or declines it.
+Turn on automatic replies from an agent's paused email sender, so the agent starts answering the emails it receives. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1544,7 +1544,7 @@ Ask to turn on automatic replies from an agent's paused email sender, so the age
 
 ### `request_merge` — Request merge
 
-Ask for one of an agent's branches to be merged into another, or for an open merge proposal to be merged. The merge is the target's next version: on a branch customers reach, they get it at once. Nothing is merged yet: this returns a link where a person approves or declines it, and shows them what preview_merge shows. If either branch gets a new version before then, or the settings both changed are no longer the ones shown, the request can no longer run.
+Merge one of an agent's branches into another, or an open merge proposal. The merge is the target's next version: on a branch customers reach, they get it at once. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer, and the request's page, show what preview_merge shows. If either branch gets a new version before it runs, or the settings both changed are no longer the ones shown, it can no longer run.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1554,7 +1554,7 @@ Ask for one of an agent's branches to be merged into another, or for an open mer
 
 ### `request_delete` — Request delete
 
-Ask for something to be deleted for good: an agent with its conversations, a test on an agent's Main (as a new version of Main), a library test (agents keep their copies), a knowledge source of the workspace (taken out of every agent that has it), or an issue. Nothing is deleted yet: this returns a link where a person approves or declines it, with what goes with it and what uses it. An agent customers still reach through a channel, a phone number or a running campaign is refused until those are turned off, moved or cancelled. If what is deleted changes before then, the request can no longer run.
+Delete something for good: an agent with its conversations, a test on an agent's Main (as a new version of Main), a library test (agents keep their copies), a knowledge source of the workspace (taken out of every agent that has it), or an issue. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer says what goes with it and what uses it. An agent customers still reach through a channel, a phone number or a running campaign is refused until those are turned off, moved or cancelled. Deleting an issue takes whoever raised it or a workspace owner: anyone else's request waits for one of them. If what is deleted changes before it runs, it can no longer run.
 
 *Overwrites.*
 
@@ -1564,7 +1564,7 @@ Ask for something to be deleted for good: an agent with its conversations, a tes
 
 ### `request_outbound_call` — Request outbound call
 
-Ask for one outbound test call from a workspace number to a number you name, as the Phone page's Test call places it: the agent calls, using call credits. Nothing is dialed yet: this returns a link where a person approves or declines it; approving takes their agreement to the outbound communications terms. If the branch it answers on gets a new version before then, the request can no longer run.
+Place one outbound test call from a workspace number to a number you name, as the Phone page's Test call places it: the agent calls, using call credits. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. A call takes the agreement of whoever places it to the outbound communications terms: until you have accepted them in Test call on the Phone numbers page, the request waits for a person who has. If the branch it answers on gets a new version before it runs, it can no longer run.
 
 *Reaches outside the workspace.*
 
@@ -1579,7 +1579,7 @@ Ask for one outbound test call from a workspace number to a number you name, as 
 
 ### `request_batch_retry` — Request batch retry
 
-Ask for a finished or cancelled batch's failed and unanswered recipients to be called again, as Retry on the batch does: a new batch of them, launched when approved. Recipients who opted out or whose calls need review are left out. Nothing is called yet: this returns a link where a person approves or declines it, and how many are called again; approving takes their agreement to the outbound terms. If the batch changes, or would call other recipients, before then, the request can no longer run. The recipients' numbers are listed only where the workspace lets AI assistants read conversations.
+Call a finished or cancelled batch's failed and unanswered recipients again, as Retry on the batch does: a new batch of them, launched when it runs. Recipients who opted out or whose calls need review are left out. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer says how many are called again. Like a launch, it takes the agreement of whoever launches it to the outbound terms: until you have accepted them, the request waits for a person who has. If the batch changes, or would call other recipients, before it runs, it can no longer run. The recipients' numbers are listed only where the workspace lets AI assistants read conversations.
 
 *Reaches outside the workspace.*
 
@@ -1589,7 +1589,7 @@ Ask for a finished or cancelled batch's failed and unanswered recipients to be c
 
 ### `request_whatsapp_assignment` — Request WhatsApp assignment
 
-Ask for a WhatsApp account to be answered by an agent, or by none, as the account's sheet on the WhatsApp page assigns it. The agent answers new messages at once; the agent it replaces keeps its conversations. Nothing changes yet: this returns a link where a person approves or declines it. If the account is assigned to another agent before then, the request can no longer run.
+Have a WhatsApp account answered by an agent, or by none, as the account's sheet on the WhatsApp page assigns it. From then on the agent answers new messages; the agent it replaces keeps its conversations. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If the account is assigned to another agent before it runs, it can no longer run.
 
 *Overwrites.*
 
@@ -1600,7 +1600,7 @@ Ask for a WhatsApp account to be answered by an agent, or by none, as the accoun
 
 ### `request_webhook_change` — Request webhook change
 
-Ask to add a workspace webhook endpoint, change its URL, description, events or whether it is on, or delete it with its delivery log, as Workspace settings → Webhooks does. An endpoint that is on receives customers' conversation data at its URL. Nothing changes yet: this returns a link where a person approves or declines it. A new endpoint's signing secret is made when it is approved and shown once to the approver, never to you. If the endpoint is changed before then, the request can no longer run.
+Ask to add a workspace webhook endpoint, change its URL, description, events or whether it is on, or delete it with its delivery log, as Workspace settings → Webhooks does. An endpoint that is on receives customers' conversation data at its URL. It always waits for a person: it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. A new endpoint's signing secret is made when it is approved and shown once to the approver, never to you, which is why this never applies at once. If the endpoint is changed before then, the request can no longer run.
 
 *Overwrites, reaches outside the workspace.*
 
@@ -1610,7 +1610,7 @@ Ask to add a workspace webhook endpoint, change its URL, description, events or 
 
 ### `request_live_settings` — Request live settings
 
-Ask to change a setting that reaches customers at once, outside any version: the agent's name, its chat widget's look, its Topics settings, an evaluation criterion or a shared analysis library item on the analysis its editor has open, or how its conversations start (the initiation webhook, by header names only; a header's value is a secret a person enters in the dashboard). Nothing changes yet: this returns a link where a person approves or declines it, with the setting before and after. If the setting is changed before then, the request can no longer run.
+Change a setting that reaches customers at once, outside any version: the agent's name, its chat widget's look, its Topics settings, an evaluation criterion or a shared analysis library item on the analysis its editor has open, or how its conversations start (the initiation webhook, by header names only; a header's value is a secret a person enters in the dashboard). It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The request's page shows the setting before and after. If the setting is changed before it runs, it can no longer run.
 
 *Overwrites.*
 

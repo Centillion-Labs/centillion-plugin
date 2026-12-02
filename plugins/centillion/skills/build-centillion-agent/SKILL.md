@@ -60,7 +60,7 @@ to set up a brand-new account, follow the `setup-centillion` skill.
    your last read. A changed text, a new branch revision or a different
    match count is refused: read again and redo the change on what you read.
    The draft is the person's own and reaches no conversation until
-   `request_publish` is approved. Show the person a text you rewrote before
+   `request_publish` publishes it. Show the person a text you rewrote before
    you save it.
 5. **Add tools.** Check `list_tools` for one to reuse. `create_tool` takes a
    `configuration` whose `kind` is `HTTP_TOOL`, `CLIENT_TOOL`, `MCP_SERVER` or
@@ -111,23 +111,25 @@ to set up a brand-new account, follow the `setup-centillion` skill.
    draft edit makes a new fingerprint, so results on an older one no longer
    count. A test pinned to a version, or with agent settings of its own, runs
    as it is set up and does not count as a run on your draft.
-9. **Ask for approval, citing the tested draft.** Call `request_publish` with
-   the `agentId`, the same `branchId` for a branch other than Main, and a
-   short `message` for the new version. Its answer has the
+9. **Publish the tested draft when the person asks.** Call `request_publish`
+   with the `agentId`, the same `branchId` for a branch other than Main, and
+   a short `message` for the new version. It publishes at once and answers
+   `"status": "applied"`, unless a workspace owner made agent changes wait for
+   a person. Then it answers `"status": "waiting_for_approval"` with an
+   `approvalUrl` where someone whose role can change agents approves it, and
+   nothing is published until they do. Either answer has the
    `draftFingerprint` and `testsOnThisDraft`: the latest runs on that exact
    draft, or `"not tested"`. Check the fingerprint matches the one you
-   tested, and tell the person what passed. Give them the `approvalUrl`; an
-   Owner or Member approves it in the dashboard, where the same results show.
-   Nothing is published before then. The request expires after 24 hours, and
-   a draft changed after the request can no longer be approved, so test and
-   send it again.
+   tested, and tell the person what passed. A waiting request expires after
+   24 hours, and a draft changed after the request can no longer be
+   approved, so test and send it again.
    On a new branch, the publish makes its next version but gives it no
-   conversations. Once the person says the publish was approved, call
-   `request_traffic_change` for the branch's share and tell them which runs
-   passed. If the branch has no draft changes, so `request_publish` refuses
-   with nothing to publish, ask for traffic directly after the runs on its
-   current version pass. A traffic request answers with an approval link the
-   same way, and can no longer run if the branch gets a new version first.
+   conversations. Once it is published, call `request_traffic_change` for the
+   branch's share and tell the person which runs passed. If the branch has no
+   draft changes, so `request_publish` refuses with nothing to publish, ask
+   for traffic directly after the runs on its current version pass. A
+   traffic change answers the same way, and can no longer run if the branch
+   gets a new version first.
 
 10. **Let the person try it.** `get_agent_link` gives a Preview link that
     opens the agent in the dashboard, where they can chat with it or start a
@@ -160,12 +162,11 @@ are in [references/tools.md](references/tools.md).
   assistants to read conversations**; counts don't.
 - **Branches and teammates:** branch status, traffic history, merge and
   rebase previews, rebasing a quiet branch, and merge proposals (open,
-  comment, request review). A merge goes through `request_merge`, which a
-  person approves.
+  comment, request review). A merge goes through `request_merge`.
 - **Operations:** batches of calls (read, set up as a draft, cancel),
   WhatsApp accounts, webhooks, workspace settings and credit usage.
-- **Changes a person approves:** deleting an agent, test, knowledge source
-  or issue (`request_delete`), an outbound test call
+- **Other changes that reach customers or cost money:** deleting an agent,
+  test, knowledge source or issue (`request_delete`), an outbound test call
   (`request_outbound_call`), calling a batch's missed recipients again
   (`request_batch_retry`), which agent answers a WhatsApp account
   (`request_whatsapp_assignment`), webhooks (`request_webhook_change`), and
@@ -181,11 +182,17 @@ are in [references/tools.md](references/tools.md).
   **Headers**, where it is stored encrypted. If the person pastes a secret
   anyway, do not repeat it or send it in a tool call; point them to the
   dashboard field instead.
-- **A person approves anything that reaches customers.** The approval tools
-  (`request_publish`, `request_traffic_change` and the other `request_`
-  tools except `request_merge_review`) and `create_campaign` only return a
-  link. Say that the change waits for approval, and never say it is live
-  until the person confirms they approved it.
+- **Changes that reach customers or cost money run when you call them.**
+  The `request_` tools (all but `request_merge_review`) and `create_campaign`
+  publish, shift traffic, launch, call, buy, assign or delete at once,
+  unless a workspace owner turned that group off in **Workspace settings → AI
+  assistants**; then they answer `"status": "waiting_for_approval"` with a
+  link for a person. Webhook endpoint changes always wait. Call one only for
+  a change the person asked for, and confirm with them first when it calls
+  people, spends credits or deletes something. Say a change was made only
+  when the tool answered `"status": "applied"`. A waiting change has not
+  happened yet: give the person the link, and never open or approve it
+  yourself.
 - **Conversations are readable only where the workspace allows it.**
   `list_conversations` and `get_conversation` refuse until an owner turns on
   **Allow AI assistants to read conversations** in **Workspace settings → AI
