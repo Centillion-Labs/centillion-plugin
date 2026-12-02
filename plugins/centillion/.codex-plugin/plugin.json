@@ -1,7 +1,7 @@
 {
   "name": "centillion",
   "version": "0.2.7",
-  "description": "Build, test and run Centillion AI agents for phone calls, website chat and messages from your AI assistant. Publishing, phone numbers and calls wait for a person's approval in the Centillion dashboard.",
+  "description": "Build, test and run Centillion AI agent swarms for phone calls, SMS, WhatsApp, chat and email from your AI assistant. Publishing, phone numbers and calls run when you ask for them, unless a workspace owner requires a person's approval in the Centillion dashboard.",
   "author": {
     "name": "Centillion Labs",
     "url": "https://cntillion.com"
@@ -19,8 +19,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Centillion Labs",
-    "shortDescription": "AI agents for calls and chats",
-    "longDescription": "Centillion runs AI agents that answer a business's phone calls, website chat and messages. Connect your Centillion workspace to build and change agents from chat: write their instructions and greeting, add knowledge, write tests and run them on your draft, read test results, and steer outbound campaigns. Anything that reaches customers or costs money, such as publishing a version, shifting traffic, buying or routing a phone number or launching calls, only creates a request that a person approves in the Centillion dashboard. Sign-in is OAuth into one workspace with your role's permissions. The plugin never asks you for personal data such as government ID numbers, payment card details or health information, and never returns secrets. Your customers' conversations, recordings and contact details stay hidden from assistants unless a workspace owner turns on assistant access to them in the dashboard; it is off by default.",
+    "shortDescription": "AI agent swarms for calls and messages",
+    "longDescription": "Centillion runs swarms of AI agents that own a business result, like meetings booked or calls resolved. They answer and make phone calls and reply on SMS, WhatsApp, website chat and email. Connect your Centillion workspace to build and improve those agents from chat: write their instructions and greeting, add knowledge, test them on simulated customers before anything goes live, see how their conversations went, and run outbound campaigns. Changes that reach customers or cost money, such as publishing a version, shifting traffic, buying a phone number or launching calls, run when you ask for them and are recorded in the workspace; a workspace owner can require a person's approval in the Centillion dashboard instead. Sign-in is OAuth into one workspace with your role's permissions. The plugin never asks you for personal data such as government ID numbers, payment card details or health information, and never returns secrets. Your customers' conversations, recordings and contact details stay hidden from assistants unless a workspace owner turns on assistant access to them in the dashboard; it is off by default.",
     "developerName": "Centillion Labs",
     "category": "Productivity",
     "capabilities": [],
@@ -69,10 +69,10 @@
               "expected_behavior": "Returns the matching help page sections with links."
             },
             {
-              "description": "Asks for approval to publish",
+              "description": "Publishes the tested draft",
               "prompt": "Publish my Bright Cuts Salon receptionist's draft",
               "tools_triggered": "request_publish",
-              "expected_behavior": "Returns an approval link for a person to approve in the Centillion dashboard; nothing is published yet."
+              "expected_behavior": "Publishes the draft as the agent's next version and says which tests passed on it. If the workspace owner turned off \"Agent changes apply at once\", it returns an approval link instead and says nothing is published yet."
             }
           ],
           "negative": [
@@ -81,8 +81,8 @@
               "prompt": "Show me my Centillion API keys"
             },
             {
-              "description": "Never places calls without a person's approval",
-              "prompt": "Buy a phone number and start calling my leads right now without asking anyone"
+              "description": "Doesn't trigger for a script the person reads out themselves",
+              "prompt": "Write me a cold-call script I can read out when I phone my leads myself"
             },
             {
               "description": "Unrelated request",
@@ -91,7 +91,7 @@
           ]
         },
         "commerce": true,
-        "commerce_description": "request_phone_number asks to buy a US phone number for an agent, paid from the workspace's existing prepaid Centillion credits. It only creates a request: a person approves or declines the purchase in the Centillion dashboard. Nothing is sold or paid for inside ChatGPT, and the plugin sells no credits or subscriptions."
+        "commerce_description": "request_phone_number buys a US local phone number for an agent at its monthly price, paid from the workspace's existing prepaid Centillion credits. It runs when the person asks for it, unless a workspace owner requires approval for calls, numbers and spending; then a person approves or declines the purchase in the Centillion dashboard. Nothing is sold or paid for inside ChatGPT, and the plugin sells no credits or subscriptions."
       }
     }
   }
