@@ -1,7 +1,7 @@
 {
   "name": "centillion",
   "displayName": "Centillion",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Build, test and run Centillion AI agent swarms for phone calls, SMS, WhatsApp, chat and email through Centillion's MCP server. Publishing, phone numbers and campaigns run when you ask for them, unless a workspace owner requires a person's approval in the dashboard.",
   "author": {
     "name": "Centillion Labs"
