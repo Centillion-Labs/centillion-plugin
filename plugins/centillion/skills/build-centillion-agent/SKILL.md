@@ -5,10 +5,14 @@ description: Use when someone asks to create, change, test, try or publish a Cen
 
 # Build and test a Centillion agent
 
-The `centillion` MCP server (`https://app.cntillion.com/mcp`) works in the one
-workspace the person chose when they signed in, and acts as them with their
-role there. Owners and Members can use every tool. Viewers can use only the
-tools that read. Every tool is also a command of the `centillion` CLI
+The `centillion` MCP server (`https://app.cntillion.com/mcp`) acts as the
+person who signed in, with their role in each workspace. It works in the
+workspace they chose when they signed in, unless a call names another one
+they belong to with `workspaceId`: `list_workspaces` lists them, and a
+dashboard link names its own (the `org_` id after `/dashboard/`). When the
+person pastes a link or an id from another workspace, pass its `workspaceId`
+on every call about it. Owners and Members can use every tool. Viewers can
+use only the tools that read. Every tool is also a command of the `centillion` CLI
 (`centillion <tool> --json '{...}'`), for an assistant that has a shell but
 not the MCP server. Arguments for every tool are in
 [references/tools.md](references/tools.md). To connect for the first time, or
@@ -91,16 +95,14 @@ to set up a brand-new account, follow the `setup-centillion` skill.
    publishes nothing; the test ships with the draft. Leave `testId` out for a
    new test. To change a test, read it with `get_test`, which returns it as
    `save_test` takes it with its `id` and `revision`, then send it back whole
-   with your change. Tests made from a customer conversation are created in
-   the dashboard.
+   with your change. `create_test_from_conversation` makes a test from a
+   customer conversation.
 7. **Run them on the draft.** Call `run_tests` with `testIds`, the same
    `branchId` and, if wanted, `repeats` (1 to 10). It runs on your own draft
    on that branch, or on the branch's current version when you have no draft
    there. Its `target` says which: `kind: "your draft"` with a
-   `draftFingerprint`, or `kind: "current version"` with a `versionId`. If it
-   answers `queued: false` because the run uses message credits, tell the
-   person the tests use some of the workspace's credits, then call again
-   with `allowMessageCredits: true`.
+   `draftFingerprint`, or `kind: "current version"` with a `versionId`. Tests
+   spend the workspace's credits, as conversations do.
 8. **Read the results and iterate.** `get_test_results` lists the latest runs
    with their `target`, how many repeats passed, failed, gave no verdict or
    are still running, and for each repeat the judge's `reason`,
@@ -156,15 +158,27 @@ are in [references/tools.md](references/tools.md).
   `attach_tests`, folders), `create_test_from_conversation`, and run details
   (`list_test_runs`, `get_test_run`, `get_test_transcript`).
 - **Knowledge:** read, change, crawl, attach, detach, train and search an
-  agent's knowledge.
+  agent's knowledge. A source added or attached goes into your draft on Main
+  too, so `run_tests` tests it and `request_publish` publishes it.
 - **Learning from conversations:** search, counts, recordings, analytics,
-  topics, insights and issues. Anything with customer text needs **Allow AI
-  assistants to read conversations**; counts don't.
+  topics, insights and issues. `get_conversation` reads calls, chats and
+  WhatsApp, SMS, Messenger, Instagram and email threads, and its first page
+  says what happened: a call's direction, length and how it ended, the
+  branch that answered, the workflow path, variables and tool calls.
+  Anything with customer text needs **Allow AI assistants to read
+  conversations**; counts don't.
 - **Branches and teammates:** branch status, traffic history, merge and
   rebase previews, rebasing a quiet branch, and merge proposals (open,
   comment, request review). A merge goes through `request_merge`.
 - **Operations:** batches of calls (read, set up as a draft, cancel),
-  WhatsApp accounts, webhooks, workspace settings and credit usage.
+  WhatsApp accounts, webhooks, workspace settings and credit usage. Phone
+  numbers: `search_phone_numbers` shows numbers and prices, and
+  `request_phone_number` buys one that answers calls for the agent at once.
+- **People:** `list_members` lists the workspace's members and invitations,
+  and `invite_member` invites someone with a role (Owners only).
+- **Requests:** `get_request` and `list_requests` say whether a change ran,
+  waits for a person, or failed and why. Follow a waiting request with them
+  instead of sending it again.
 - **Other changes that reach customers or cost money:** deleting an agent,
   test, knowledge source or issue (`request_delete`), an outbound test call
   (`request_outbound_call`), calling a batch's missed recipients again
