@@ -19,7 +19,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Centillion Labs",
-    "shortDescription": "AI agent swarms for calls and messages",
+    "shortDescription": "Agent swarms that own outcomes",
     "longDescription": "Centillion runs swarms of AI agents that own a business result, like meetings booked or calls resolved. They answer and make phone calls and reply on SMS, WhatsApp, website chat and email. Connect your Centillion workspace to build and improve those agents from chat: write their instructions and greeting, add knowledge, test them on simulated customers before anything goes live, see how their conversations went, and run outbound campaigns. Changes that reach customers or cost money, such as publishing a version, shifting traffic, buying a phone number or launching calls, run when you ask for them and are recorded in the workspace; a workspace owner can require a person's approval in the Centillion dashboard instead. Sign-in is OAuth into one workspace with your role's permissions. The plugin never asks you for personal data such as government ID numbers, payment card details or health information, and never returns secrets. Your customers' conversations, recordings and contact details stay hidden from assistants unless a workspace owner turns on assistant access to them in the dashboard; it is off by default.",
     "developerName": "Centillion Labs",
     "category": "Productivity",
