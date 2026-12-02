@@ -136,8 +136,8 @@ business.
      price".
    - Tell the person in one line that the tests use some of the workspace's
      free credits. Then call `run_tests` with `testIds` (the ids `save_test`
-     returned) and `allowMessageCredits: true`, and `get_test_results` once
-     they finish.
+     returned), and `get_test_results` once they finish. The knowledge you
+     added is in what they test.
    - If a test clearly fails, fix the instructions with `edit_agent_text` and
      run the tests once more. Don't loop.
 5. **Let them try it.** Call `get_agent_link` and give the person its
@@ -153,10 +153,11 @@ Offer these; don't push them.
 - **Their website:** `get_embed_code` returns the widget snippet. If you are
   working in their site's code, offer to add it. The person turns on the
   website channel and allows their domain in the dashboard.
-- **A phone number:** `request_phone_number` with an area code buys one
-  from the workspace's credits. Call it only after they say yes to the number
-  and its monthly price. To keep a number they already have, they import it
-  in the dashboard.
+- **A phone number:** `search_phone_numbers` with an area code shows
+  numbers, their monthly price and whether the workspace's prepaid credits
+  cover it. Once they say yes to one, `request_phone_number` with its `e164`
+  buys it, and it answers calls for the agent at once. To keep a number they
+  already have, they import it in the dashboard.
 - **Changes after today:** changes go into a draft. `request_publish` puts
   the draft live once they say so.
 - **Everything else** (WhatsApp, email, campaigns, integrations): see the
