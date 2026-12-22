@@ -180,9 +180,9 @@ are in [references/tools.md](references/tools.md).
   across phone, name, id and lead variables), `get_campaign_lead` (look up one
   lead in full—standing, `nextCall` with `at`, `effectiveAt` after calling
   windows and `heldByPause`, attempts, variables, every placed and queued call,
-  and the full decision `timeline`—either by `campaignId` + `leadId`/external
-  `recipientId`, or directly in one step by `conversationId` from a call or
-  message link), `list_campaign_calls` (filter by `leadId`, `result`,
+  and the full decision `timeline`—either by `campaignId` + `leadId` (pass
+  either the internal lead id or your external `recipientId` in `leadId`), or
+  directly in one step by `conversationId` from a call or message link), `list_campaign_calls` (filter by `leadId`, `result`,
   `earlyHangUp`, `errorOnly`, `errorReason` or start time window),
   `list_campaign_attention`, `list_campaign_lead_pulls` and
   `get_campaign_settings`. To create or steer campaigns: `create_campaign`,
