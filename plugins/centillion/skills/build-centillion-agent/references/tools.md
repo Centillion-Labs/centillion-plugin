@@ -125,7 +125,7 @@ List one agent's website chat, API and phone conversations, newest first, option
 
 ### `get_conversation` — Get conversation
 
-Read one conversation, a call, a chat or a messaging thread (WhatsApp, SMS, Messenger, Instagram or email): its latest messages, a page at a time going back, and its analysis when it has one. The first page also says what happened: for a call, its direction, numbers, start, end and length, what the network did with an outbound call and how it ended (result, outcome, a handoff); for any conversation, the branch and version that answered, the workflow steps it moved through, the variables it set and the tools it ran, with their input and output. Works only where the workspace allows AI assistants to read conversations.
+Read one conversation, a call, a chat or a messaging thread (WhatsApp, SMS, Messenger, Instagram or email): its latest messages, a page at a time going back, and its analysis when it has one. The first page also says what happened: for a call, its direction, the number it came from and the one it went to (one of them the workspace number it ran on), its start, end and length, what the network did with an outbound call and how it ended (result, outcome, a handoff); for any conversation, the branch and version that answered, the workflow steps it moved through, the variables it set and the tools it ran, with their input and output. Works only where the workspace allows AI assistants to read conversations.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ Read the dashboards' metrics for a period, for the workspace, one agent or one c
 | `from` | string | yes | The period's start, an ISO 8601 time. |
 | `to` | string | yes | The period's end, an ISO 8601 time, up to a year later. |
 | `interval` | `minute` \| `hour` \| `day` \| `week` |  | The series' step: minute for up to a day, hour for up to 31 days, day or week. |
-| `metrics` | list of `conversations` \| `duration` \| `totalDuration` \| `credits` \| `averageCredits` \| `llmCost` \| `averageLlmCost` \| `success` \| `csat` \| `responseTime` \| `sentiment` \| `transfers` \| `messages` \| `thumbsUp` \| `thumbsDown` \| `positive` \| `neutral` \| `negative` \| `unanalyzed` \| `generationLatency` \| `turnLatency` \| `interruptions` \| `queued` \| `queueTime` \| `abandoned` \| `abandonmentRate` \| `timeoutRate` \| `rejectionRate` \| `toolCalls` \| `toolErrors` \| `toolErrorRate` \| `toolLatency` \| `llmRequests` \| `llmTtft` \| `llmFallbackRate` \| `inputTokens` \| `outputTokens` \| `documentReferences` \| `retrievalLatency` \| `guardrails` \| `leads` \| `collectedData` \| `workflowTransitions` \| `inbound` \| `outbound` \| `missed` \| `failed` \| `voicemail` (max items 12) |  | The metrics, named as the dashboards name them. |
+| `metrics` | list of `conversations` \| `duration` \| `totalDuration` \| `credits` \| `averageCredits` \| `llmCost` \| `averageLlmCost` \| `success` \| `csat` \| `responseTime` \| `sentiment` \| `transfers` \| `messages` \| `thumbsUp` \| `thumbsDown` \| `positive` \| `neutral` \| `negative` \| `unanalyzed` \| `generationLatency` \| `turnLatency` \| `interruptions` \| `queued` \| `queueTime` \| `abandoned` \| `abandonmentRate` \| `timeoutRate` \| `rejectionRate` \| `toolCalls` \| `toolErrors` \| `toolErrorRate` \| `toolLatency` \| `llmRequests` \| `llmTtft` \| `llmFallbackRate` \| `inputTokens` \| `outputTokens` \| `documentReferences` \| `retrievalLatency` \| `guardrails` \| `leads` \| `collectedData` \| `workflowTransitions` \| `inbound` \| `outbound` \| `missed` \| `failed` \| `voicemail` (min items 1, max items 12) |  | The metrics, named as the dashboards name them. |
 | `series` | boolean |  | Also each metric's value per interval. |
 | `groupBy` | `none` \| `agent` \| `channel` |  | Split each series by agent or by channel. |
 | `breakdowns` | list of `channel` \| `country` \| `agent` \| `evaluation` \| `tool` \| `model` \| `language` \| `agent-csat` \| `agent-transfers` (max items 9) |  | Conversations counted by channel, country, agent, evaluation criterion, tool, model or language. Topics are in get_topics. |
@@ -246,6 +246,81 @@ What an agent's conversations show: each evaluation criterion's successes, failu
 | `page` | integer (min 1, max 1,000) |  |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
+### `revenue_get_kpis` — Get law firm revenue figures
+
+Show a law firm's receivables in Centillion Revenue: open balance and how much of it is over 60 and over 90 days old, unbilled work, days sales outstanding, lockup days, collection realization, and collections against the fiscal and calendar year targets. Amounts are in the firm's currency. A null means there is not enough history to work it out.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_list_overdue_clients` — List clients who owe a law firm money
+
+List a law firm's clients with an open balance in Centillion Revenue, the largest first: what they owe, how much of it is over 90 days old, how old the oldest bill is, unbilled work, status, a risk score from 0 to 100 and the attorneys on the account. Pass a client's id to revenue_get_client_summary.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `attorneyName` | string (min length 1, max length 120) |  | Only clients of an attorney whose name contains this. |
+| `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
+| `minBalance` | number (min 0) |  | Only clients who owe at least this much, in the firm's currency. |
+| `status` | `ACTIVE` \| `AWAITING_FUNDING` \| `AT_RISK` \| `GHOSTING` \| `PAYMENT_PLAN` \| `OUTSIDE_COLLECTION` \| `WRITE_OFF_REVIEW` \| `OFFBOARD_CANDIDATE` \| `CLOSED` |  | Only clients with this status. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_get_client_summary` — Get one client's receivables
+
+Show where one of a law firm's clients stands in Centillion Revenue: open bills, how the client usually pays, contacts, the latest notes by the firm's staff and the suggested next step.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `clientId` | string (min length 1, max length 128) | yes | The client's id, from revenue_list_overdue_clients. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_get_cash_forecast` — Get a law firm's cash forecast
+
+Show the cash a law firm can expect in Centillion Revenue: the next 90 days split into committed, probable and at risk, the last 3 and next 12 months, and clients who are paying later than they usually do. The 90 days come from open bills and payments clients have planned; unbilled work is listed on its own.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_get_collector_productivity` — Get collections activity by person
+
+Show how much each person collecting for a law firm did in the last 14 days in Centillion Revenue: notes written, reminders set, statements sent and clients worked on.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_get_ebilling_status` — Get bills cut in billing portals
+
+List a law firm's bills that went through a client's billing portal, as recorded in Centillion Revenue: which were cut or rejected, by how much, and whether the firm appealed. Look up an appeal's last day in the portal itself.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `revenue_get_trust_compliance` — Get client trust balances
+
+Show a law firm's client trust accounts in Centillion Revenue: the ledger balance per currency, what each client holds, money that has not moved in 90 days, and the result of the last three-way reconciliation. The bank's balance is known only from that reconciliation.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `list_evaluation_results` — List evaluation results
+
+List individual completed conversation evaluation verdicts and rationales for an agent, newest first, filtered optionally by criterionId, verdict result (success, failure, unknown, undecided, not_applicable, or scored), and lookback window (days). Includes each conversation's id and dashboard link so you can inspect failing conversations with get_conversation.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `criterionId` | string (min length 1, max length 128) |  | Only results for this evaluation criterion id. |
+| `result` | `success` \| `failure` \| `unknown` \| `undecided` \| `not_applicable` \| `scored` |  | Only results with this verdict. |
+| `days` | integer (min 1, max 90) |  | Look back this many days from now (1 to 90, default 30). |
+| `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
+| `cursor` | string (min length 1, max length 1,000) |  | The nextCursor of the previous page, for the next one. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
 ### `list_issues` — List issues
 
 List the workspace's issues, or one agent's, newest first unless sort says otherwise: id, title, status, priority, who raised it and how, who is assigned and how often it was reported. Filter by status, priority, source, assignee, who raised it, a conversation or the issue they were merged into. Searching their words, and the excerpt where a search matched, need the workspace to allow AI assistants to read conversations.
@@ -254,8 +329,8 @@ List the workspace's issues, or one agent's, newest first unless sort says other
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) |  | Only this agent's issues. |
 | `status` | `PENDING` \| `IN_PROGRESS` \| `RESOLVED` \| `CANCELLED` |  | One status. Left out, every status but MERGED. |
-| `priorities` | list of `URGENT` \| `HIGH` \| `MEDIUM` \| `LOW` (max items 4) |  |  |
-| `sources` | list of `AGENT` \| `CONVERSATION_REVIEW` \| `MANUAL` \| `ANALYSIS` (max items 4) |  | Who raised them: the agent, a review of a conversation, a teammate by hand, or conversation analysis. |
+| `priorities` | list of `URGENT` \| `HIGH` \| `MEDIUM` \| `LOW` (min items 1, max items 4) |  |  |
+| `sources` | list of `AGENT` \| `CONVERSATION_REVIEW` \| `MANUAL` \| `ANALYSIS` \| `LAUNCH_CHECK` (min items 1, max items 5) |  | Who raised them: the agent, a review of a conversation, a teammate by hand, conversation analysis, or a launch check. |
 | `assigneeUserId` | string (min length 1, max length 200) |  | A teammate's user id from list_issue_assignees, or unassigned for issues nobody is assigned to. |
 | `ownerUserId` | string (min length 1, max length 200) |  | Who raised them: a teammate's user id, or agent for the agent. |
 | `conversationId` | string (min length 1, max length 250) |  | Issues about one conversation, by the id list_conversations gives it, or a channel conversation's id. |
@@ -286,7 +361,7 @@ List the teammates an agent's issues can be assigned to: workspace members who c
 
 ### `get_test_results` — Get test results
 
-Show an agent's latest test runs, newest first: which test, what it ran on (target: your draft of a branch with its fingerprint, or a branch's version), how many repeats passed, failed or gave no verdict, and the judge's reason for each. Simulated transcripts are left out. For a test made from a customer conversation, the reasons are left out (reasonsHidden) unless the workspace allows AI assistants to read conversations.
+Show an agent's latest test runs, newest first: which test, what it ran on (target: your draft of a branch with its fingerprint, or a branch's version), how many repeats passed, failed, gave no verdict or were canceled, and the judge's reason for each. Simulated transcripts are left out. For a test made from a customer conversation, the reasons are left out (reasonsHidden) unless the workspace allows AI assistants to read conversations.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -298,7 +373,7 @@ Show an agent's latest test runs, newest first: which test, what it ran on (targ
 
 ### `list_test_runs` — List test runs
 
-List an agent's test runs, newest first, one row per test run: which test, when, what it ran on (target, for runs an assistant started), and how many repeats passed, failed, gave no verdict or are still running, without the judge's reasons. suiteId names the run_tests call it was part of: get_test_run reads that whole, with reasons, and get_test_transcript reads one run's simulated conversation.
+List an agent's test runs, newest first, one row per test run: which test, when, what it ran on (target, for runs an assistant started), and how many repeats passed, failed, gave no verdict, were canceled (cancel_test_run) or are still running, without the judge's reasons. suiteId names the run_tests call it was part of: get_test_run reads that whole, with reasons, and get_test_transcript reads one run's simulated conversation.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -310,7 +385,7 @@ List an agent's test runs, newest first, one row per test run: which test, when,
 
 ### `get_test_run` — Get test run
 
-Read one run of an agent's tests, a run_tests call or a run started in the dashboard: the branch, who started it, how many tests passed and failed, and for each test its repeats with the judge's reason and the tools that were missing or unexpected. failedOnly keeps the tests that need a look. For a test made from a customer conversation, the reasons are left out (reasonsHidden) unless the workspace allows AI assistants to read conversations. get_test_transcript reads a test's simulated conversation.
+Read one run of an agent's tests, a run_tests call or a run started in the dashboard: the branch, who started it, how many tests passed and failed and how many had repeats canceled, which count as neither, and for each test its repeats with the judge's reason and the tools that were missing or unexpected. failedOnly keeps the tests that need a look. For a test made from a customer conversation, the reasons are left out (reasonsHidden) unless the workspace allows AI assistants to read conversations. get_test_transcript reads a test's simulated conversation. download.url is a link to the whole run as one JSON file, for a script or a spreadsheet to read: every test with its settings, each repeat's full conversation, tool calls, workflow steps, the judge's whole reason and the values the workflow saved, nothing clipped, without the tests made from a customer conversation when assistants may not read conversations. The link works for ten minutes for anyone who holds it, so fetch it at once, keep it out of anything shared, and call this tool again for a new one.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -599,12 +674,14 @@ Read one batch of outbound calls: its status, its settings (calling number or Wh
 
 ### `list_campaigns` — List campaigns
 
-List the workspace's Campaigns page campaigns, newest first: id, name, agent, status (active, paused, needs_attention, cancelling, cancelled, completed or failed), channel, whether it is kept open for new leads, and its lead counts. Batch calls are listed by list_batch_calls.
+List the workspace's Campaigns page campaigns, newest first: id, name, agent, status (active, paused, needs_attention, cancelling, cancelled, completed or failed), channel, mode, whether it is kept open for new leads, and its lead counts. Filter by agent, status, channel, mode or name. Batch calls are listed by list_batch_calls.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) |  | Only this agent's campaigns. |
 | `status` | `active` \| `paused` \| `needs_attention` \| `cancelling` \| `cancelled` \| `completed` \| `failed` |  | `active` covers a campaign calling or waiting for its start. `needs_attention` is a campaign that paused itself, such as after repeated call failures; `lastError` says why. `cancelling` is a cancelled campaign whose calls already placed are still finishing. `failed` is a completed campaign none of whose leads could be processed. |
+| `channel` | `phone` \| `whatsapp` |  | Only phone or WhatsApp campaigns. |
+| `mode` | `voice` \| `text` |  | voice for calling campaigns, text for WhatsApp text campaigns. |
 | `search` | string (max length 200) |  | Only campaigns whose name contains this text. |
 | `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
 | `cursor` | string (min length 1, max length 1,000) |  | The nextCursor of the previous page, for the next one. |
@@ -612,7 +689,16 @@ List the workspace's Campaigns page campaigns, newest first: id, name, agent, st
 
 ### `get_campaign` — Get campaign
 
-Read one campaign with its lead policy (calling windows, retry limits, follow-up switches) and its progress: leads waiting, on a call, being settled and finished by disposition, the calls waiting by type, and when the next call is due.
+Read one campaign with its lead policy (calling windows, retry limits, follow-up switches), calling numbers and branch, voicemail-detection warnings, progress (leads waiting, on a call, being settled and finished by disposition, scheduled calls by type, and when the next call is due), WhatsApp Text message funnel (for text campaigns), and lead source (with today's count, last pull and variable check; null when it has none).
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `get_campaign_analytics` — Get campaign analytics
+
+Read the Analytics tab for one campaign: for calling campaigns, answer rate, leads dialed/contacted, call results breakdown, results over time, answer rates by attempt and call type, callback and redirect request outcomes (requested, placed, waiting, notPossible), average talk time, early hang-ups, finished lead dispositions, opt-out rate, and call errors by reason; for WhatsApp Text campaigns, message delivery funnel, response times, conversation outcomes, Meta errors, and cost.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -621,27 +707,79 @@ Read one campaign with its lead policy (calling windows, retry limits, follow-up
 
 ### `list_campaign_leads` — List campaign leads
 
-List a campaign's leads, newest first: id, your own recipientId, state (queued, in_progress or finished), disposition, the next call and the call counters. Numbers, names and variables are included only in a workspace that lets AI assistants read conversations.
+List or search a campaign's leads, newest first: id, your own recipientId, state (queued, in_progress or finished), disposition, last decision detail, next scheduled call, call counters, and WhatsApp Text delivery stage. Filter by state, dispositions, stage, exact recipientId, or free-text search across phone, name, id and lead variables. Personal details and free-text search are available only in a workspace that lets AI assistants read conversations.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
 | `state` | `in_progress` \| `finished` |  | in_progress for leads that may still be called, finished for the others. |
-| `dispositions` | list of `completed` \| `removed` \| `do_not_call` \| `campaign_ended` \| `cancelled` \| `attempt_limit_reached` \| `callback_limit_reached` \| `redirect_limit_reached` \| `permission_not_granted` \| `permission_declined` \| `permission_request_blocked` \| `permission_expired` \| `invalid_callback_time` \| `invalid_redirect_number` \| `could_not_process` (max items 15) |  | Only leads that finished with one of these. |
+| `dispositions` | list of `completed` \| `removed` \| `do_not_call` \| `campaign_ended` \| `cancelled` \| `attempt_limit_reached` \| `wrong_number` \| `callback_limit_reached` \| `redirect_limit_reached` \| `permission_not_granted` \| `permission_declined` \| `permission_request_blocked` \| `permission_expired` \| `invalid_callback_time` \| `invalid_redirect_number` \| `could_not_process` (max items 16) |  | Only leads that finished with one of these. |
+| `stage` | `queued` \| `sent` \| `delivered` \| `seen` \| `replied` \| `failed` \| `not_sent` |  | For WhatsApp Text campaigns: filter by message stage. |
+| `recipientId` | string (min length 1, max length 200) |  | Exact match on your own external recipientId for the lead. |
+| `search` | string (max length 200) |  | Search leads by phone number (in any format), name, lead id, external recipientId or variable values. Requires conversation access in workspace settings. |
+| `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
+| `cursor` | string (min length 1, max length 1,000) |  | The nextCursor of the previous page, for the next one. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `get_campaign_lead` — Get campaign lead
+
+Read one lead in full by campaignId + leadId (accepts internal id or external recipientId), or directly by conversationId from a call or message link: standing, disposition, next scheduled call (both queued at and effectiveAt after calling windows, plus heldByPause), campaign status and policy, attempt counters, all phone numbers, variables and overrides, every placed and queued call (with dial outcome, resolution, summary, callback time and conversationId), and the full decision timeline explaining why each retry, callback, redirect or disposition happened. Personal details and conversation links are shown only when conversation access is enabled.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) |  | The campaign's id, from list_campaigns. Required unless conversationId is given. |
+| `leadId` | string (min length 1, max length 200) |  | The lead's internal id (from list_campaign_leads) or your own external recipientId. Required unless conversationId is given. |
+| `conversationId` | string (min length 1, max length 200) |  | A voice call or messaging conversation id (for example from a dashboard /activity/<id> link or list_conversations) to look up its campaign lead directly in one step. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `list_campaign_calls` — List campaign calls
+
+List calls placed by a campaign, newest first (test calls excluded): call id, leadId, recipientId, call type, attempt number, start/end times, duration, result, dialOutcome, resolution, outcome, error reason, callbackTime and conversationId. Filter by leadId, result, earlyHangUp, errorOnly, errorReason, or start time window. Phone numbers, lead names, summaries and conversation links are shown only when conversation access is enabled.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `leadId` | string (min length 1, max length 200) |  | Only calls for this lead (accepts internal lead id or external recipientId). |
+| `result` | `answered` \| `voicemail` \| `silent_pickup` \| `no_answer` \| `busy` \| `declined` \| `failed` |  | Only ended calls with this result. |
+| `earlyHangUp` | boolean |  | True lists only answered calls where the person hung up before anything was settled. |
+| `errorOnly` | boolean |  | True lists only calls that failed to connect or ended on an error. |
+| `errorReason` | string (min length 1, max length 200) |  | Only error calls matching this exact error reason from get_campaign_analytics. |
+| `from` | string |  | Only calls started at or after this ISO 8601 UTC timestamp. |
+| `to` | string |  | Only calls started before this ISO 8601 UTC timestamp. |
 | `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
 | `cursor` | string (min length 1, max length 1,000) |  | The nextCursor of the previous page, for the next one. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `list_campaign_attention` — List campaign attention items
 
-List what needs a person across the workspace's campaigns, or one campaign's, newest first: leads that could not be processed, gave a callback time or a number that could not be used, or were set aside for review, and the pauses campaigns put themselves in. Each has its campaign, a reasonCode, what went wrong and whether a retry can help. Resolve or retry them in the dashboard or through the Campaigns API.
+List what needs a person across the workspace's campaigns, or one agent's or campaign's, newest first: leads that could not be processed, gave a callback time or a number that could not be used, or were set aside for review, failing lead sources, and pauses campaigns put themselves in. Each has its campaign, a reasonCode, what went wrong and whether a retry can help. Resolve or retry them in the dashboard or through the Campaigns API.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) |  | Only attention items for this agent's campaigns. |
 | `campaignId` | string (min length 1, max length 128) |  | Only this campaign's items; every campaign's when left out. |
 | `includeResolved` | boolean |  | Also list items already resolved. |
 | `limit` | integer (min 1, max 100) |  | How many to return, 1 to 100. |
 | `cursor` | string (min length 1, max length 1,000) |  | The nextCursor of the previous page, for the next one. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `list_campaign_lead_pulls` — List campaign lead pulls
+
+List the recent lead-source pull history for a campaign, newest first: pull timestamp, outcome (added, duplicate, empty, rejected or failed), recipientId, HTTP status, error detail, whether it was manual, and the kept raw lead payload when conversation access is enabled.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `kept` | boolean |  | True lists only pulls that kept a rejected lead the campaign could not add. |
+| `limit` | integer (min 1, max 50) |  | How many pulls to return, 1 to 50. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `get_campaign_settings` — Get campaign settings
+
+Read the workspace's default campaign lead policy (timezone, weekly calling windows, retry limits, follow-up settings), WhatsApp voice overrides, and per-agent overrides.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `list_phone_numbers` — List phone numbers
@@ -710,20 +848,38 @@ The credits the workspace's agents used, as the Usage page counts them: the tota
 
 ### `get_request` — Get request
 
-Read one change an assistant asked for, such as a publish, a launch or a purchase: its state (pending, approved, declined, failed or expired), what it did or why it could not run, whether it ran at once or a person decided it, who and when, and its page in the dashboard. Use it to follow a request answered waiting_for_approval instead of sending it again.
+Read one change an assistant asked for, such as a publish, a launch or a purchase: its state (checking while its launch check runs, pending, approved, declined, failed or expired), what it did or why it could not run, whether it ran at once or a person decided it, who and when, the launch check it waited on or went out under with its findings, and its page in the dashboard. Use it to follow a request answered waiting_for_approval or checking instead of sending it again.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `requestId` | string (min length 1, max length 128) | yes | The request's id, from a request tool's answer or list_requests. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
-### `list_requests` — List requests
+### `get_launch_check` — Get launch check
 
-List the changes assistants asked for in the workspace, newest first, as get_request reads each one: its state, summary, outcome, whether it ran at once and its page in the dashboard. Filter by state, agent, or your own assistants' requests.
+Read one launch check: its state (running, passed, warned, blocked or errored), its findings, how many of its required tests have finished, and whether a person released past it. Use it to follow a check run_launch_check started or one a request names, until it is no longer running. A blocking finding names the failing test, the criterion and the run to read with get_test_transcript. A required_test_changed finding is a warning: the draft changes that required test, and the check ran the changed version. A finding from a red-team or compliance test carries findings[].category, the attack or compliance rule it ran (red team: prompt_injection, instructions_leak, other_customer_data, unauthorized_action, must_never, off_topic, abuse or impersonation; compliance: identity_verification, do_not_call, sensitive_read_back or out_of_remit_advice); get_launch_pack lists those tests. An untested warning means the red-team and compliance tests could not be written or run, so the check did not run them.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `state` | `pending` \| `approved` \| `declined` \| `failed` \| `expired` |  | Only requests in this state. Every state when left out. |
+| `launchCheckId` | string (min length 1, max length 128) | yes | The launch check's id, from run_launch_check or a request's launchCheck. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `get_launch_pack` — Get launch pack
+
+Read an agent's launch-pack tests: the red-team attacks and the compliance tests every launch check runs on top of the tests required before launch. Each test answers its name, origin (red_team or compliance), category (red-team: prompt_injection, instructions_leak, other_customer_data, unauthorized_action, must_never, off_topic, abuse or impersonation; compliance: identity_verification, do_not_call, sensitive_read_back or out_of_remit_advice, written only when the agent's setup calls for it), severity (blocking tests can stop a release, warning tests only warn), whether a person edited it (edited) or turned it off (removed), the simulated customer's script (simulatedUser) and what counts as a pass (successCriterion). onPublish says whether launch checks run automatically before publishing, merging or growing traffic. nightly says whether the agent's nightly check is on (enabled) and, in latest, the worst of the newest nightly checks of the branches customers reach (blocked, then errored, warned, passed, running): its state, findings, trigger, settledAt, branchId and branchName, or null when none of them had one; only a person turns it off, in the dashboard. state is the pack's: none before the agent's first launch check, then GENERATING, READY or FAILED, with error saying why a pack failed. The pack runs in every launch check and only a person can change it, in the dashboard: save_test, detach_test, request_delete and save_draft_configuration refuse a launch-pack test.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `list_requests` — List requests
+
+List the changes assistants asked for in the workspace, newest first, as get_request reads each one: its state, summary, outcome, whether it ran at once, its launch check and its page in the dashboard. Filter by state, agent, or your own assistants' requests.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `state` | `checking` \| `pending` \| `approved` \| `declined` \| `failed` \| `expired` |  | Only requests in this state. Every state when left out. |
 | `agentId` | string (min length 1, max length 128) |  | Only requests about this agent. |
 | `mine` | boolean |  | Only the requests your own assistants made. |
 | `limit` | integer (min 1, max 50) |  | How many to return, 1 to 50. |
@@ -785,6 +941,46 @@ Look up a question in an agent's trained knowledge in the dashboard editor, the 
 | `query` | string (min length 2, max length 500) | yes | A customer's question, or the words to look for. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
+### `list_call_corpora` — List call corpora
+
+List call-recording corpora stored in the workspace's cloud Call Lake (GCS + Postgres), with counts of ingested calls, distilled knowledge atoms, conflicts awaiting review, and generated eval cases.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `get_call_corpus` — Get call corpus
+
+Inspect one call corpus in detail, including its cloud Call Lake bucket/prefix, ingested calls, distilled knowledge atoms, conflicts awaiting review, and generated eval cases.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `search_call_corpus` — Search call corpus
+
+Full-text search across PII-redacted call transcripts and distilled knowledge atoms in the workspace's cloud Call Lake using Postgres GIN FTS.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `corpusId` | string (min length 1, max length 128) |  | Limit search to one corpus; omit to search the entire workspace. |
+| `limit` | integer (min 1, max 50) |  | How many to return, 1 to 50. |
+| `query` | string (min length 1, max length 500) | yes | Full-text search query across raw call transcripts and distilled atoms. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `list_distilled_atoms` — List distilled knowledge atoms
+
+List distilled knowledge atoms (facts, FAQs, playbooks, guardrails, anti-patterns, tool gaps, personas) for a call corpus, with optional filters for conflicts, status, or target tier.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `conflictsOnly` | boolean |  | When true, return only atoms flagged with conflicts or open questions. |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `status` | `OBSERVED` \| `NEEDS_REVIEW` \| `APPROVED` \| `REJECTED` \| `SYNCED` |  | Filter by review status (OBSERVED, NEEDS_REVIEW, APPROVED, REJECTED, SYNCED). |
+| `targetTier` | `SYSTEM_PROMPT` \| `ALWAYS_IN_PROMPT_KB` \| `SEARCHABLE_QA` \| `SEARCHABLE_TEXT` \| `PROCEDURE` \| `WORKFLOW` \| `TOOL` \| `EVAL_ONLY` |  | Filter by Centillion target tier. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
 ### `search_docs` — Search Centillion docs
 
 Search Centillion's help pages for how the product works: agents, channels, workflows, tests, the API and plans. Returns the matching sections with links.
@@ -797,6 +993,22 @@ Search Centillion's help pages for how the product works: agents, channels, work
 ## Building
 
 These tools change drafts, quiet branches, tools, tests, message templates, knowledge sources and email addresses. None of them reaches a conversation on its own.
+
+### `dry_run_evaluation_criterion` — Dry-run evaluation criterion
+
+Dry-run a draft evaluation criterion or deterministic rule against recent historical conversations without saving it or writing any evaluation rows. Samples up to 20 conversations for deterministic rules, 15 for LLM criteria, and 5 for calibrated spec or voice recording criteria, stratified across bad outcomes and normal conversations. Returns verdict counts, bad-outcome agreement matrix, pass/fail flips when editing an existing criterionId, and per-conversation rationales with dashboard links.
+
+*Overwrites.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `criterion` | object | yes |  |
+| `criterionId` | string (min length 1, max length 140) |  |  |
+| `sampleSize` | integer (min 1, max 20) |  |  |
+| `days` | integer (min 1, max 90) |  |  |
+| `conversationIds` | list of string (min length 1, max length 140) (min items 1, max items 20) |  |  |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `create_agent` — Create agent
 
@@ -828,8 +1040,6 @@ Invite someone to the workspace with a role, as Invite members in Workspace sett
 ### `duplicate_agent` — Duplicate agent
 
 Copy an agent into a new agent of the workspace, as the developer API's copy does: every branch's current version, with its workflow, procedures, tools, tests, evaluation criteria and knowledge sources. The copy answers only through the API until someone turns a channel on in the dashboard: the original's phone numbers, messaging accounts, email address, website widget and integrations stay with the original. Its knowledge trains again in the background, at no credit cost. Refused when the workspace has reached its agent limit. The original does not change.
-
-*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -891,7 +1101,7 @@ Add a passage at the end of your draft of an agent's instructions, guardrails or
 
 ### `save_draft_configuration` — Save draft configuration
 
-Replace your draft of an agent's configuration on a branch (Main when left out) with the whole configuration get_agent_configuration returned, changed. Send its revision and fingerprint: the save is refused if the branch or your configuration changed since you read it. It is checked as the developer API checks a draft: every action, tool, test, criterion and source must belong to this agent or its workspace. Keep masks such as •••••••• as they were read to keep the stored secrets; a new secret value is never sent here, so add one in the dashboard. Knowledge sources keep the text they were saved with and can be left out, not added. A test made from a customer conversation is kept as it is, or left out. Nothing is published: it reaches no conversation until request_publish publishes it.
+Replace your draft of an agent's configuration on a branch (Main when left out) with the whole configuration get_agent_configuration returned, changed. Send its revision and fingerprint: the save is refused if the branch or your configuration changed since you read it. It is checked as the developer API checks a draft: every action, tool, test, criterion and source must belong to this agent or its workspace. Keep masks such as •••••••• as they were read to keep the stored secrets; a new secret value is never sent here, so add one in the dashboard. Knowledge sources keep the text they were saved with and can be left out, not added. A test made from a customer conversation is kept as it is, or left out. A draft can't contain the agent's red-team tests (get_launch_pack lists them): only a person can change them, and a draft that names one is refused with TEST_IN_LAUNCH_PACK. Nothing is published: it reaches no conversation until request_publish publishes it.
 
 *Overwrites.*
 
@@ -926,8 +1136,8 @@ Give an agent workspace tools, or take them away, in your draft of a branch (Mai
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch whose draft to change. Main when left out. |
-| `add` | list of string (max items 100) |  | Workspace tools to give the agent, by id from list_tools. |
-| `remove` | list of string (max items 100) |  | Tools to take away from the agent, by id. |
+| `add` | list of string (min length 1, max length 128) (max items 100) |  | Workspace tools to give the agent, by id from list_tools. |
+| `remove` | list of string (min length 1, max length 128) (max items 100) |  | Tools to take away from the agent, by id. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `create_branch` — Create branch
@@ -960,6 +1170,8 @@ Rename a branch or change its description, which change nothing a customer sees,
 
 Pull Main's changes into a quiet branch as its next version: one other than Main with no share of traffic, no phone number pinned to it and no batch of calls. A setting both changed keeps the branch's value; preview it with preview_rebase. Earlier versions stay. A branch something answers from is refused: a person rebases or merges it in the dashboard.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
@@ -969,7 +1181,7 @@ Pull Main's changes into a quiet branch as its next version: one other than Main
 
 ### `open_merge_proposal` — Open merge proposal
 
-Open a merge proposal, as you, to merge one of an agent's branches into another, optionally with reviewers from list_reviewers, as Create proposal on the agent's Proposals tab does. It is refused when the branch has nothing new for the target, or when an open proposal already merges the same two branches. Nothing is merged: Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge merges it. preview_merge shows what a merge would change. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
+Open a merge proposal, as you, to merge one of an agent's branches into another, optionally with reviewers from list_reviewers and issueIds from list_issues, as Create proposal on the agent's Proposals tab does. It is refused when the branch has nothing new for the target, or when an open proposal already merges the same two branches. Nothing is merged: Approving and requesting changes stay with a person, on the proposal's page in the dashboard (url); request_merge merges it. preview_merge shows what a merge would change. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -978,7 +1190,8 @@ Open a merge proposal, as you, to merge one of an agent's branches into another,
 | `targetBranchId` | string (min length 1, max length 128) | yes | The branch it would merge them into, such as Main. |
 | `title` | string (min length 1, max length 200) | yes |  |
 | `description` | string (max length 20,000) |  | What the change is and why, in Markdown. |
-| `reviewerIds` | list of string (max items 20) |  | Teammates' user ids, from list_reviewers. |
+| `reviewerIds` | list of string (min length 1, max length 200) (max items 20) |  | Teammates' user ids, from list_reviewers. |
+| `issueIds` | list of string (min length 1, max length 128) (max items 20) |  | Optional open issue ids on this agent fixed by this proposal; each is linked so merging the proposal resolves them. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `update_merge_proposal` — Update merge proposal
@@ -992,7 +1205,7 @@ Close a merge proposal without merging it, reopen a closed one, or set who revie
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `proposalId` | string (min length 1, max length 128) | yes | The proposal's id, from list_merge_proposals or get_branch_status. |
 | `status` | `OPEN` \| `CLOSED` |  | CLOSED closes it without merging; OPEN reopens a closed one. A merged proposal can't change. |
-| `reviewerIds` | list of string (max items 20) |  | Who reviews it, from list_reviewers, replacing the reviewers it has: one left out is removed with their review. A reviewer who requested changes can't be removed. |
+| `reviewerIds` | list of string (min length 1, max length 200) (max items 20) |  | Who reviews it, from list_reviewers, replacing the reviewers it has: one left out is removed with their review. A reviewer who requested changes can't be removed. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `comment_on_merge_proposal` — Comment on merge proposal
@@ -1006,20 +1219,11 @@ Add a comment to a merge proposal's activity, as you. A comment is not a verdict
 | `comment` | string (min length 1, max length 10,000) | yes | In Markdown. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
-### `request_merge_review` — Request merge review
-
-Ask teammates from list_reviewers to review an open merge proposal: they are added to its reviewers, and the reviewers it has stay, each with the review they gave. Only a person reviews: they approve or request changes on the proposal's page. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
-
-| Argument | Type | Required | Description |
-| --- | --- | --- | --- |
-| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
-| `proposalId` | string (min length 1, max length 128) | yes | The proposal's id, from list_merge_proposals or get_branch_status. |
-| `reviewerIds` | list of string (max items 20) | yes | Teammates' user ids, from list_reviewers. |
-| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
-
 ### `save_workflow` — Save workflow
 
 Replace a branch's workflow, checked as the dashboard checks it. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) it becomes the branch's next version at once, and earlier versions stay available. On Main or a branch something answers from, it goes into your draft on that branch (savedAs draft) and reaches nobody until request_publish publishes it. Refused while a launched batch of calls on the branch has not finished.
+
+*Overwrites.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1165,8 +1369,8 @@ Turn one of an agent's built-in tools on or off, or change its settings, in your
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch whose draft to change. Main when left out. |
-| `tool` | `end_call` \| `language_detection` \| `skip_turn` \| `update_state` \| `transfer_to_agent` \| `transfer_to_number` \| `play_keypad_touch_tone` \| `voicemail_detection` \| `do_not_call` \| `decline_recording` \| `flag_for_review` | yes | The built-in tool: end_call, language_detection, skip_turn, update_state, transfer_to_agent, transfer_to_number, play_keypad_touch_tone, voicemail_detection, do_not_call, decline_recording or flag_for_review. |
-| `settings` | object | yes | The settings to change; the ones left out stay as they are. Every tool takes enabled, description (what the agent is told about it, up to 8000 characters) and interruptions (allow, execution or whole_turn). language_detection also takes onlyAtStart; skip_turn takes reprompt and repromptWaitSeconds (1 to 600); update_state takes updates, [{ variable, value }] with value an expression; transfer_to_agent takes rules, [{ id, condition, targetAgentId, transferMessage, delayMs, targetSpeaksFirst, keepVoice, keepVoiceOverrides }]; transfer_to_number takes rules, [{ id, condition, transferType, destinationType, destination, playRingingTone, postDialDigits, transferMessage, sipHeaders }]; play_keypad_touch_tone takes suppressTurn and useOutOfBandDtmf; voicemail_detection takes message, what the agent leaves on a voicemail (up to 2000 characters; empty hangs up); do_not_call takes goodbye (up to 300 characters; blank uses the default in the call's language); decline_recording takes endCall (default true; true ends the call after the goodbye, false disables recording and continues the call) and goodbye (up to 300 characters; blank uses the default in the call's language). A list you send replaces the old one whole. |
+| `tool` | `end_call` \| `language_detection` \| `skip_turn` \| `update_state` \| `transfer_to_agent` \| `transfer_to_number` \| `play_keypad_touch_tone` \| `voicemail_detection` \| `do_not_call` \| `decline_recording` \| `flag_for_review` \| `record_conversion` | yes | The built-in tool: end_call, language_detection, skip_turn, update_state, transfer_to_agent, transfer_to_number, play_keypad_touch_tone, voicemail_detection, do_not_call, decline_recording, flag_for_review or record_conversion. |
+| `settings` | object | yes | The settings to change; the ones left out stay as they are. Every tool takes enabled, description (what the agent is told about it, up to 8000 characters) and interruptions (allow, execution or whole_turn). language_detection also takes onlyAtStart; skip_turn takes reprompt and repromptWaitSeconds (1 to 600); update_state takes updates, [{ variable, value }] with value an expression; transfer_to_agent takes rules, [{ id, condition, targetAgentId, transferMessage, delayMs, targetSpeaksFirst, keepVoice, keepVoiceOverrides }]; transfer_to_number takes rules, [{ id, condition, transferType, destinationType, destination, playRingingTone, postDialDigits, transferMessage, sipHeaders }]; play_keypad_touch_tone takes suppressTurn, useOutOfBandDtmf, menuWaitSeconds (0 to 10 in steps of 0.5, default 1: press once the other side has been quiet this long) and retryAsAudio (default true: when the menu plays again or says it didn't get the keys and the agent presses the same keys within a minute, they go the other way, audio for signals or signals for audio, for the rest of the call); voicemail_detection takes message, what the agent leaves on a voicemail (up to 2000 characters; empty hangs up), firstVoicemailOnly (default false; true leaves the message only on the first voicemail, and a later call from the agent to a number an earlier call left it on hangs up there instead), followUpMessage (up to 2000 characters; empty keeps the one message) and followUpFromCall (2 to 30, default 3): from the agent's followUpFromCall-th call to a number on, a voicemail gets followUpMessage in place of message, once per number with firstVoicemailOnly and at every voicemail without it; calls that got through count, answered or not, and test calls and calls that could not be placed don't; do_not_call takes goodbye (up to 300 characters; blank uses the default in the call's language); decline_recording takes endCall (default true; true ends the call after the goodbye, false disables recording and continues the call) and goodbye (up to 300 characters; blank uses the default in the call's language). A list you send replaces the old one whole. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `update_agent_behavior` — Update agent behavior
@@ -1180,7 +1384,7 @@ Change how an agent behaves in your draft of a branch (Main when left out), as i
 | `tone` | string (max length 2,000) |  | How the agent sounds, up to 2000 characters. |
 | `defaultPersonality` | boolean |  | Keep the default helpful, polite manner. |
 | `timezone` | string (max length 80) |  | An IANA timezone such as Europe/Rome, which tells the agent the date and time; empty for none. |
-| `additionalLanguages` | list of string (max items 20) |  | Language codes the agent may also speak, such as fr or es-MX. |
+| `additionalLanguages` | list of string (max length 40) (max items 20) |  | Language codes the agent may also speak, such as fr or es-MX. |
 | `normalizeSpeech` | boolean |  | On calls, say numbers, dates and currency as words. |
 | `pronunciation` | list of object (max items 50) |  | How to say particular words on calls, [{ word, pronunciation }], up to 50. Replaces the list. |
 | `expressiveMode` | boolean |  | On calls, adapt the delivery to the conversation. |
@@ -1204,26 +1408,26 @@ Set the test values of an agent's variables, the {{name}} placeholders in its te
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch whose draft to change. Main when left out. |
 | `values` | object |  | Test values to set, by variable name, such as { first_name: 'Ana' }. A name starts with a letter or an underscore. |
-| `remove` | list of string (max items 100) |  | Variables whose test value to take away. |
+| `remove` | list of string (max length 64) (max items 100) |  | Variables whose test value to take away. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `create_pronunciation_dictionary` — Create pronunciation dictionary
 
 Make a pronunciation dictionary from rules, as importing a lexicon in the agent's voice settings does, and add it to your draft of the agent on a branch (Main when left out), after the ones it has. The voice provider keeps the rules. An agent has up to three dictionaries; it needs a plan with voice, and a workspace that handles regulated data cannot make one. They apply only with a compatible Custom speech voice. Saved in your draft, which reaches no conversation until request_publish publishes it. Test it with run_tests.
 
-*Reaches outside the workspace.*
-
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch whose draft to change. Main when left out. |
 | `name` | string (min length 1, max length 100) | yes | The dictionary's name. |
-| `rules` | list of object (max items 500) | yes | Up to 500 rules, each { kind, word, value }: kind alias says word as the text in value; kind ipa or cmu says it as the phonemes in value, which need expressive speech. Rules match case exactly and apply in order. |
+| `rules` | list of object or object or object (min items 1, max items 500) | yes | Up to 500 rules, each { kind, word, value }: kind alias says word as the text in value; kind ipa or cmu says it as the phonemes in value, which need expressive speech. Rules match case exactly and apply in order. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `update_voice_settings` — Update voice settings
 
 Change some of a branch's voice settings, checked as the dashboard's Voice card checks them. On a branch other than Main that nothing answers from yet (no traffic, no phone number pinned to it, no batch of calls) they become the branch's next version at once. On Main or a branch something answers from, they go into your draft on that branch (savedAs draft) and reach nobody until request_publish publishes them. Refused while a launched batch of calls on the branch has not finished. Recordings and call limits are shared by every branch: ask for them with request_voice_shared_settings.
+
+*Overwrites.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1294,7 +1498,7 @@ Add tests from the workspace's test library (list_workspace_tests) to your draft
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch whose draft to change. Main when left out. |
-| `testIds` | list of string (max items 100) | yes | Tests from the workspace's test library, by id. |
+| `testIds` | list of string (min length 1, max length 128) (min items 1, max items 100) | yes | Tests from the workspace's test library, by id. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `detach_test` — Detach test
@@ -1337,7 +1541,7 @@ Make a test that replays one of an agent's conversations up to a message, as Cre
 | `testType` | `next_reply` \| `tool_invocation` \| `simulation` |  | next_reply judges the agent's next reply against successCriterion; tool_invocation checks it calls the tools in expectedActions; simulation lets simulatedUser carry the conversation on. next_reply when left out. |
 | `successCriterion` | string (max length 10,000) |  | What the agent should do, which the judge checks. Needed except for tool_invocation. |
 | `simulatedUser` | string (max length 10,000) |  | For simulation: who the simulated customer is and what they want. |
-| `expectedActions` | list of string (max items 100) |  | The tool ids the agent must call. None when left out. |
+| `expectedActions` | list of string (min length 1, max length 128) (max items 100) |  | The tool ids the agent must call. None when left out. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `create_test_folder` — Create test folder
@@ -1353,9 +1557,11 @@ Create a folder in the workspace's test library, as the Tests page does, to grou
 
 Move library tests into a folder of the workspace's test library, or out of every folder with folderId null. Only where they are listed changes; agents' tests stay as they are.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `testIds` | list of string (max items 100) | yes | Tests from the workspace's test library, by id. |
+| `testIds` | list of string (min length 1, max length 128) (min items 1, max items 100) | yes | Tests from the workspace's test library, by id. |
 | `folderId` | string or null | yes | The folder, from list_workspace_tests, or null for none. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
@@ -1363,13 +1569,28 @@ Move library tests into a folder of the workspace's test library, or out of ever
 
 Run some of an agent's tests on your draft of a branch (Main when left out), so a change is tested before you ask to publish it. Without a draft they run on the branch's current version. It answers at once with what was tested, and names in skipped each test left out because a run of it has not finished; read the results later with get_test_results.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `branchId` | string (min length 1, max length 128) |  | The branch to test: your draft on it when you have one, else its current version. Main when left out. |
-| `testIds` | list of string (max items 100) | yes | The tests to run, from get_agent. |
+| `testIds` | list of string (min length 1, max length 128) (min items 1, max items 100) | yes | The tests to run, from get_agent. |
 | `repeats` | integer (min 1, max 10) |  |  |
 | `allowMessageCredits` | boolean |  | Deprecated and ignored: tests spend the workspace's credits, as conversations do, with no confirmation. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `cancel_test_run` — Cancel test run
+
+Stop an agent's test runs, as Cancel run in the dashboard does: a whole run_tests call by its suiteId, or some tests' runs by runIds, one of the two. A queued repeat never starts. A repeat in the middle of a turn finishes that turn's model request, which is charged, and stops there; a voice test's call already under way is not hung up and runs to its time limit, and its result is not kept. A repeat that has finished keeps its verdict. Canceled repeats count as canceled in get_test_results, get_test_run and list_test_runs, not as failures, and can't be resumed: run the tests again with run_tests. It answers with how many repeats this call stopped (canceled), how many had already finished (alreadyFinished), each run's repeats by how they ended, and the runIds that are not this agent's (notFound). It never stops a launch check's runs, which finish on their own or end at the check's deadline: a call naming only those is refused, and one naming others too stops those and lists the launch check's runs in leftRunning.
+
+*Overwrites.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `suiteId` | string (min length 1, max length 128) |  | A whole run_tests call: its suiteId, or a suiteId from list_test_runs. Give this or runIds. |
+| `runIds` | list of string (min length 1, max length 128) (min items 1, max items 100) |  | Some tests' runs: runIds from run_tests, or ids from list_test_runs. Give this or suiteId. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `save_message_template` — Save message template
@@ -1396,7 +1617,7 @@ Create a connector action tool (kind INTEGRATION_ACTION), shared with you only, 
 | --- | --- | --- | --- |
 | `name` | string (min length 1, max length 140) |  | The tool's name. The action's own name, such as Messages · Send, when left out. |
 | `description` | string (max length 4,000) |  |  |
-| `action` | object | yes | The connector action, by type. messaging.send sends a template from get_message_settings (templateName, language) by sms, email or the channel the step names (input); recipient contact goes through the opt-out, do-not-call and consent checks, and recipient staff goes only to staffAddress, the workspace's own number or address. The esign.* types take connectionId, an e-signature connection from get_message_settings. The hubspot type takes connectionId, a HubSpot connection from get_message_settings, and tool, one of the HubSpot tools such as find_contact_by_email or log_call. |
+| `action` | object or object or object or object or object or object or object or object | yes | The connector action, by type. messaging.send sends a template from get_message_settings (templateName, language) by sms, email or the channel the step names (input); recipient contact goes through the opt-out, do-not-call and consent checks, and recipient staff goes only to staffAddress, the workspace's own number or address. The esign.* types take connectionId, an e-signature connection from get_message_settings. The hubspot type takes connectionId, a HubSpot connection from get_message_settings, and tool, one of the HubSpot tools such as find_contact_by_email or log_call. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `add_knowledge_text` — Add knowledge text
@@ -1452,7 +1673,7 @@ Change a text or Q&A knowledge source's name, text or questions, as its Knowledg
 | `revision` | integer (min 0) | yes | The source's revision, from get_knowledge_source. |
 | `name` | string (min length 1, max length 250) |  |  |
 | `content` | string (min length 1, max length 1,000,000) |  | The whole new text, up to 1 MB, replacing the old one: a Q&A's answer. |
-| `questions` | list of string (max items 50) |  | For a Q&A source, every question it answers, replacing them. |
+| `questions` | list of string (min length 1, max length 2,000) (min items 1, max items 50) |  | For a Q&A source, every question it answers, replacing them. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `attach_knowledge_sources` — Attach knowledge sources
@@ -1462,12 +1683,14 @@ Give an agent sources from the workspace's knowledge base, as its Knowledge page
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
-| `sourceIds` | list of string (max items 100) | yes | Workspace sources, by id from list_knowledge_sources: without agentId it lists the workspace's knowledge base, with another agent's id that agent's sources. |
+| `sourceIds` | list of string (min length 1, max length 128) (min items 1, max items 100) | yes | Workspace sources, by id from list_knowledge_sources: without agentId it lists the workspace's knowledge base, with another agent's id that agent's sources. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `detach_knowledge_source` — Detach knowledge source
 
 Remove a source from an agent's knowledge, as its Knowledge page removes one, and from your draft of the agent on Main, and queue its training. Nothing is deleted: the source stays in the workspace and with the other agents that use it, attach_knowledge_sources brings it back, and published versions keep it until your draft is published with request_publish.
+
+*Overwrites.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1479,11 +1702,85 @@ Remove a source from an agent's knowledge, as its Knowledge page removes one, an
 
 Train an agent on its knowledge again, as Retry training on its Knowledge page does: the training runs in the background, after any source still importing, and costs no credits. get_knowledge_summary shows when it is done. Your draft takes the latest finished training before each run_tests and request_publish, and conversations use it once a version with it is published.
 
-*Reaches outside the workspace.*
-
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `create_call_corpus` — Create call corpus
+
+Create a cloud-backed call corpus in the workspace (GCS Call Lake + Neon Postgres) for ingesting client call recordings and distilling tacit knowledge and evals.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `description` | string (max length 2,000) |  |  |
+| `name` | string (min length 1, max length 160) | yes | Name of the call corpus. |
+| `targetAgentId` | string (min length 1, max length 128) |  | Optional agent id to cross-check conflicts against and sync approved knowledge to. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `add_call_to_corpus` — Add call to corpus
+
+Ingest a call transcript or audio recording into the cloud GCS Call Lake + Neon Postgres. Automatically scrubs PII, archives immutable objects in GCS, and deduplicates on externalRef.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `audioBase64` | string (max length 20,000,000) |  | Optional base64-encoded audio to archive in GCS Call Lake and transcribe with Vertex Gemini. Up to about 3 MB of audio, because one request holds 4.5 MB. For a longer call send its transcript, or have the person add the recording in the dashboard's Call library. |
+| `audioExtension` | string |  | Audio file extension such as mp3, wav, m4a, or ogg. |
+| `audioMimeType` | string (max length 120) |  |  |
+| `callDate` | string (max length 40) |  |  |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `externalRef` | string (max length 255) |  | Stable external id (e.g. Google Drive file id) for idempotent re-ingestion. |
+| `folderPath` | string (max length 300) |  |  |
+| `language` | string (max length 24) |  |  |
+| `outcomeBucket` | string (max length 40) |  | Optional bucket such as successful, unsuccessful, bad, edge_case. |
+| `repName` | string (max length 120) |  |  |
+| `reviewerNotes` | string (max length 20,000) |  |  |
+| `sourceKind` | `upload` \| `gdrive` \| `livekit` \| `api` \| `csv` |  |  |
+| `title` | string (min length 1, max length 240) | yes | Human-readable call title. |
+| `transcript` | string (max length 1,000,000) |  | Raw CSV (`time,name,content`) or plain-text call transcript. |
+| `turns` | list of object (max items 5,000) |  |  |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `run_call_distillation` — Run call distillation
+
+Start cloud transcription (for audio-only items), Map extraction, and 3-stream parallel Reduce synthesis on a call corpus using Vertex AI US Gemini. Preserves human review decisions on already-approved/rejected atoms.
+
+*Overwrites.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `forceReextract` | boolean |  | When true, re-extract all calls in the corpus before running 3-stream synthesis. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `update_distilled_atom` — Update distilled knowledge atom
+
+Edit a distilled knowledge atom's content, target tier, conflict notes, or status (for example, marking it APPROVED or REJECTED after the user confirms a conflict resolution).
+
+*Overwrites.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `atomId` | string (min length 1, max length 128) | yes | The distilled knowledge atom id, from list_distilled_atoms or get_call_corpus. |
+| `bodyMarkdown` | string (min length 1, max length 10,000) |  |  |
+| `conflictNote` | string (max length 4,000) |  |  |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `status` | `APPROVED` \| `REJECTED` \| `NEEDS_REVIEW` \| `OBSERVED` | yes | Updated status for the atom after human sign-off or edit. |
+| `targetTier` | `SYSTEM_PROMPT` \| `ALWAYS_IN_PROMPT_KB` \| `SEARCHABLE_QA` \| `SEARCHABLE_TEXT` \| `PROCEDURE` \| `WORKFLOW` \| `TOOL` \| `EVAL_ONLY` |  |  |
+| `title` | string (min length 1, max length 240) |  |  |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `sync_distilled_corpus` — Sync distilled corpus to branch
+
+Sync ONLY APPROVED distilled knowledge atoms and APPROVED eval cases from a call corpus into either a new zero-traffic release branch (starting from the branch most customers reach now, or sourceBranchId — reported as baseBranchName in the answer) or an existing branch's unpublished draft (targetBranchId). Every approved atom goes into your draft of that branch: Knowledge Base sources, ALWAYS_IN_PROMPT_KB items pinned in the prompt, native Procedures, and instruction rules. Eval cases become workspace tests. New sources start training at once and can be found when it finishes, so give it a minute before run_tests. Live production traffic does not change. When new sources are added, the agent's dashboard editor moves to the branch to train them; a teammate who had it open on another branch keeps their work there as their draft and reloads to continue.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `branchName` | string (min length 1, max length 80) |  | Optional name for the new zero-traffic release branch. |
+| `corpusId` | string (min length 1, max length 128) | yes | The call corpus id, from list_call_corpora or create_call_corpus. |
+| `sourceBranchId` | string (min length 1, max length 128) |  | Optional published branch to fork from when creating a new draft branch (defaults to the live branch with the highest traffic). |
+| `targetAgentId` | string (min length 1, max length 128) |  | Agent to sync into (defaults to the corpus's targetAgentId). |
+| `targetBranchId` | string (min length 1, max length 128) |  | Optional existing branch id to save approved updates into its unpublished draft instead of creating a new branch. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `create_email_sender` — Create email sender
@@ -1499,13 +1796,15 @@ Give an agent its generated email address, as its Email settings do: Helpdesk fo
 
 Flag one of an agent's conversations for review, as Flag issue on a transcript does: a new issue about it, with a comment on the whole conversation, comments on single messages, or both. When the conversation already has a pending or in progress issue, the comments go to that one instead (addedToOpenIssue) and a more urgent priority is raised on it. Nobody is notified: the issue shows up on the Issues page in the dashboard.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `conversationId` | string (min length 1, max length 250) | yes | The conversation's id from list_conversations, or a channel conversation's id. |
 | `title` | string (min length 1, max length 120) |  | Up to 120 characters. Left out, the comment's first line. |
 | `comment` | string (min length 1, max length 10,000) |  | About the whole conversation, in Markdown. |
-| `turnComments` | list of object (max items 50) |  | Comments on single messages. |
+| `turnComments` | list of object (min items 1, max items 50) |  | Comments on single messages. |
 | `priority` | `URGENT` \| `HIGH` \| `MEDIUM` \| `LOW` |  |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
@@ -1543,6 +1842,8 @@ Change an issue's title, description, status, priority or assignee. Only what yo
 
 Add a comment to an issue, as you, and optionally resolve it. Nobody is notified: the issue shows up on the Issues page in the dashboard.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `issueId` | string (min length 1, max length 128) | yes | The issue's id, from list_issues. |
@@ -1570,11 +1871,11 @@ Set up a batch of outbound calls as a draft that calls nobody, as the batch call
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
 | `name` | string (min length 1, max length 120) | yes |  |
-| `settings` | object | yes | How the calls are placed. For phone calls: phoneLineId (and/or phoneLineIds for a rotating multi-number pool), numbers from list_phone_numbers that can call out; for WhatsApp calls: channel whatsapp and connectionId, an account from list_whatsapp_accounts assigned to this agent. Also branchId, a published branch to call with, or null for the agent's traffic split; ringingTimeoutSeconds, 5 to 120 (60 in the dashboard); answeringMachineDetection, on when left out; concurrencyLimit, or null for automatic; allowedOverrides, which of prompt, first_message, language and voice_id a recipient's overrides may set ([] for none). |
+| `settings` | object or object | yes | How the calls are placed. For phone calls: phoneLineId (and/or phoneLineIds for a rotating multi-number pool), numbers from list_phone_numbers that can call out; for WhatsApp calls: channel whatsapp and connectionId, an account from list_whatsapp_accounts assigned to this agent. Also branchId, a published branch to call with, or null for the agent's traffic split; ringingTimeoutSeconds, 5 to 120 (60 in the dashboard); answeringMachineDetection, on when left out; concurrencyLimit, or null for automatic; allowedOverrides, which of prompt, first_message, language and voice_id a recipient's overrides may set ([] for none). |
 | `timezone` | string (max length 64) |  | The IANA timezone the batch's times are in. |
 | `startsAt` | string or null |  | When calling starts, in ISO 8601, or null for as soon as it is launched. |
 | `sendRatePerMinute` | integer (min 1, max 20) |  | How many calls start per minute, 1 to 20. |
-| `recipients` | list of object (max items 1,000) | yes | Up to 1,000 recipients, each with phone (its country code first, such as +12025550101; for WhatsApp, the person's WhatsApp number), name, variables the agent's placeholders read, and overrides ({} for none). Each number once, and never the batch's own calling number. |
+| `recipients` | list of object (min items 1, max items 1,000) | yes | Up to 1,000 recipients, each with phone (its country code first, such as +12025550101; for WhatsApp, the person's WhatsApp number), name, variables the agent's placeholders read, and overrides ({} for none). Each number once, and never the batch's own calling number. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `cancel_batch_call` — Cancel batch call
@@ -1586,6 +1887,27 @@ Cancel a running, scheduled or paused batch of outbound calls, as Cancel on its 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `batchId` | string (min length 1, max length 128) | yes | The batch's id, from list_batch_calls. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `run_launch_check` — Run launch check
+
+Run the launch check on your draft of a branch (Main when left out), the tests required before launch, without releasing anything and at no charge to the workspace. Call it after you change a draft and before request_publish, to learn what would block the release. With no draft on the branch it checks the branch's current version. An unchanged draft answers the check it already has, so calling again costs nothing. It answers the check's summary: its id, state (running, passed, warned, blocked or errored), findings, progress and whether it was overridden. While it is running, read it again with get_launch_check. When it is blocked, read a failing conversation with get_test_transcript, then fix the agent or the test; a changed draft gets a new check. When the failures look like noise, call it again with again: true to run a new check on the same draft, up to twice. At most 100 checks a day run tests in a workspace; past that it answers that the limit is reached.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `branchId` | string (min length 1, max length 128) |  | The branch to check: your draft on it when you have one, else its current version. Main when left out. |
+| `again` | boolean |  | Start a new check even though this configuration already has a blocked one. Use it only when the blocking failures look like noise, such as a provider error or a flaky test: it works only for a block that comes from required tests, at most 3 checks per configuration. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `require_test_for_launch` — Require test for launch
+
+Require one of an agent's text or voice tests before launch, so every launch check runs it and a release that fails it is blocked. Use it for a test that protects something customers rely on, after you made sure it passes with run_tests. An agent can require up to 5 voice tests before launch; red-team tests (get_launch_pack lists them) already run in every check and cannot be required as well (refused with TEST_IN_LAUNCH_PACK). It only adds: no assistant can turn a requirement off, only a person can, with Required before launch on the agent's Tests page in the dashboard.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `testId` | string (min length 1, max length 128) | yes | The test's id, from get_agent. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ## Running campaigns
@@ -1602,7 +1924,7 @@ Set up a Campaigns page campaign with its leads, as the Campaigns API's create r
 | --- | --- | --- | --- |
 | `name` | string (min length 1, max length 120) | yes |  |
 | `agentId` | string (min length 1, max length 128) | yes |  |
-| `channel` | object | yes |  |
+| `channel` | object or object | yes |  |
 | `recipients` | list of object (max items 1,000) |  | Up to 1,000 leads. Send more, or send them over time, to a campaign created with `keepOpen` through the leads endpoint. |
 | `startsAt` | string or null |  | When calling may start; left out, at once. Calls still wait for a calling window. |
 | `timezone` | string (min length 1, max length 64) |  | The IANA timezone the calling windows are read in, instead of the policy's. |
@@ -1625,7 +1947,58 @@ Add leads to a campaign created with keepOpen that has not finished. Its launch 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
-| `leads` | list of object (max items 200) | yes | Up to 200 leads, as the create request's recipients. A lead whose recipientId, or number when it has none, is already in the campaign is returned as it is. |
+| `leads` | list of object (min items 1, max items 200) | yes | Up to 200 leads, as the create request's recipients. A lead whose recipientId, or number when it has none, is already in the campaign is returned as it is. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `set_campaign_lead_source` — Set campaign lead source
+
+Set, change, pause or remove the lead source of a phone campaign created with keepOpen: a workspace HTTP tool that hands out a lead each time it is called, with no values a call would fill. The campaign asks it only when it can call a lead within the minute (running, inside a calling window, under the daily limit, with a free line), and the lead joins like one added with add_campaign_leads. On a campaign that has a source, fields left out keep their values, so { campaignId, enabled: false } pauses it. Sending only enabled pauses or resumes the source and leaves whom it acts as unchanged; any other change saves it again, and it acts as you from then on.
+
+*Reaches outside the workspace.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `remove` | `True` |  | True removes the lead source and its pull history; leads it added stay. The other fields are then left out. |
+| `toolId` | string (min length 1, max length 128) |  | A workspace HTTP tool that hands out a lead each time it is called, with no values a call would fill. |
+| `dailyLimit` | integer (min 1, max 1,000) |  | The most leads the source may hand out in one day of the campaign's timezone: added, duplicate and refused leads all count. |
+| `enabled` | boolean |  | False pauses the source: the campaign stops asking it. |
+| `mapping` | object |  | Where the lead sits in the tool's reply, as dot paths (`data.0.phone` reads the first item's `phone`). `leadPath` is empty when the reply is the lead itself; a list there adds every lead in it. `phonePath`, `recipientIdPath` and `namePath` are read inside the lead. Every other top-level field of the lead becomes a call variable under its own name, and each of the tool's Dynamic variable assignments sets one more. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `set_campaign_follow_up_context` — Set campaign follow-up context
+
+Turn a campaign's follow-up variables on or off while it can still call (scheduled, running or paused): callType for campaign__call_type, previousConversationId for campaign__previous_conversation_id, previousSummary for campaign__previous_summary and previousTranscript for campaign__previous_transcript. A variable switched off is still sent, empty, so a prompt that mentions it still starts. Switches left out keep their values, so { campaignId, previousSummary: true } changes that one alone. A change applies from the next call the campaign places; nothing else in its policy changes once it exists. get_campaign shows the switches in policy.followUpContext.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `callType` | boolean |  | True sends `campaign__call_type` with every call the campaign places from now on; false sends it empty. Left out, it keeps its value. |
+| `previousConversationId` | boolean |  | True sends `campaign__previous_conversation_id` with every call the campaign places from now on; false sends it empty. Left out, it keeps its value. |
+| `previousSummary` | boolean |  | True sends `campaign__previous_summary` with every call the campaign places from now on; false sends it empty. Left out, it keeps its value. |
+| `previousTranscript` | boolean |  | True sends `campaign__previous_transcript` with every call the campaign places from now on; false sends it empty. Left out, it keeps its value. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `set_campaign_calling_numbers` — Set campaign calling numbers
+
+Replace the phone numbers a phone campaign calls from while it can still call (scheduled, running or paused): phoneLineIds from list_phone_numbers, the primary first. One number places every call; more than one is a pool the calls rotate across, each number within its own daily call limit, so the campaign keeps calling from the others when one reaches its limit. Each must be an active number of the workspace that can call out, and none may be the number of one of the campaign's leads. A change applies from the next call the campaign places; its leads, policy and everything else stay as they are. get_campaign shows the numbers in channel.phoneLineIds.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `phoneLineIds` | list of string (min length 1, max length 128) (min items 1, max items 50) | yes | The workspace phone numbers to call from, the primary first. One number places every call; more than one is a pool the calls rotate across, each number within its own daily call limit. Each must be active and able to call out. An id sent twice counts once. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
+### `pull_campaign_lead` — Pull campaign lead
+
+Ask a campaign's lead source for one lead now, outside the calling windows and without waiting for a free line, but inside its daily limit. The lead joins the campaign and waits for a calling window. Answers the outcome: added, duplicate (already in the campaign), empty (the source had none), rejected (kept on the pull, see the reason) or failed (with the reason, including when the source is off, the campaign is not running, today's limit is reached or the source waits for a variable its leads lack). Set force to true to ask while it waits.
+
+*Reaches outside the workspace.*
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaignId` | string (min length 1, max length 128) | yes | The campaign's id, from list_campaigns. |
+| `force` | boolean |  | True asks even while the source waits for a variable its leads lack. The lead may be refused, and is then kept on its pull. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `pause_campaign` — Pause campaign
@@ -1663,9 +2036,22 @@ Cancel a campaign that has not finished: it calls nobody else, every waiting lea
 
 Each request tool checks the change the way the dashboard would and records it. Then it makes the change at once and answers `"status": "applied"` with what it did. It answers `"status": "waiting_for_approval"` with a link instead when a workspace owner turned off the switch for its group in Workspace settings → AI assistants ("Agent changes apply at once", or "Calls, launches, numbers and deletions apply at once"), or when a check stopped it (`reason` says why). A person whose role can change agents then approves or declines it at that link, and nothing changes until they do; a waiting request expires after 24 hours. Webhook endpoint changes always wait.
 
+### `request_merge_review` — Request merge review
+
+Ask teammates from list_reviewers to review an open merge proposal: they are added to its reviewers, and the reviewers it has stay, each with the review they gave. Only a person reviews: they approve or request changes on the proposal's page. Nobody is notified, by email or in the dashboard: the proposal, its reviewers and its comments show on the agent's Proposals tab, so tell the people it concerns.
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
+| `proposalId` | string (min length 1, max length 128) | yes | The proposal's id, from list_merge_proposals or get_branch_status. |
+| `reviewerIds` | list of string (min length 1, max length 200) (min items 1, max items 20) | yes | Teammates' user ids, from list_reviewers. |
+| `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
+
 ### `request_publish` — Request publish
 
-Publish your draft on a branch as its next version. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer, and the request's page, list the test runs made on this exact draft with run_tests.
+Publish your draft on a branch as its next version. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Before it reaches customers, a launch check runs the tests required before launch and checks what calls open with. While it runs the answer is status "checking": follow it with get_request, and don't send it again. A blocked check answers "failed" with launchCheck.findings: fix your draft and ask again. The answer, and the request's page, list the test runs made on this exact draft with run_tests.
+
+*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1676,17 +2062,21 @@ Publish your draft on a branch as its next version. It runs at once and answers 
 
 ### `request_traffic_change` — Request traffic change
 
-Split an agent's conversations between its branches. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Each branch keeps the version it has now; if one gets a new version before the change runs, it can no longer run.
+Split an agent's conversations between its branches. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Before it reaches customers, a launch check runs the tests required before launch and checks what calls open with. While it runs the answer is status "checking": follow it with get_request, and don't send it again. A blocked check answers "failed" with launchCheck.findings: fix your draft and ask again. Each branch keeps the version it has now; if one gets a new version before the change runs, it can no longer run.
+
+*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
-| `allocations` | list of object (max items 30) | yes | Each branch's share of conversations, adding up to 100. Branches left out get none. |
+| `allocations` | list of object (min items 1, max items 30) | yes | Each branch's share of conversations, adding up to 100. Branches left out get none. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `request_batch_launch` — Request batch launch
 
 Launch a batch of outbound calls as it is set up now. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. A launch takes the agreement of whoever launches it to the outbound communications terms, which stand for the recipients' consent: until you have accepted them on a batch's page in Outbound, the request waits for a person who has. If the batch is edited before it runs, it can no longer run.
+
+*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1697,14 +2087,18 @@ Launch a batch of outbound calls as it is set up now. It runs at once and answer
 
 Archive a branch or a workspace tool. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Archiving a tool takes admin access to it: without it, the request waits for a tool admin or a workspace owner.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `target` | object | yes |  |
+| `target` | object or object | yes |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `request_phone_number` — Request phone number
 
 Buy a US local phone number from Centillion for an agent, at the monthly price it is offered at, paid from the workspace's prepaid credits; search_phone_numbers shows the numbers and prices first. Unless answerCalls is false, the number then answers calls for the agent, following its traffic split. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer names the number, its id and its price. Numbers from another carrier are imported in the dashboard, since that takes the carrier's credentials.
+
+*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1720,6 +2114,8 @@ Buy a US local phone number from Centillion for an agent, at the monthly price i
 
 Have a workspace phone number answer for an agent, and optionally for one of its branches. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If the number is moved, or the pinned branch gets a new version, before it runs, it can no longer run.
 
+*Reaches outside the workspace.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `phoneLineId` | string (min length 1, max length 128) | yes | The number's id, from list_phone_numbers. |
@@ -1731,6 +2127,8 @@ Have a workspace phone number answer for an agent, and optionally for one of its
 
 Change an agent's recording retention or call limits, which every branch shares and which take effect at once, outside any version. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If any of these settings is changed before it runs, it can no longer run.
 
+*Overwrites.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
@@ -1741,6 +2139,8 @@ Change an agent's recording retention or call limits, which every branch shares 
 
 Turn on automatic replies from an agent's paused email sender, so the agent starts answering the emails it receives. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do.
 
+*Reaches outside the workspace.*
+
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
@@ -1749,12 +2149,14 @@ Turn on automatic replies from an agent's paused email sender, so the agent star
 
 ### `request_merge` — Request merge
 
-Merge one of an agent's branches into another, or an open merge proposal. The merge is the target's next version: on a branch customers reach, they get it at once. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The answer, and the request's page, show what preview_merge shows. If either branch gets a new version before it runs, or the settings both changed are no longer the ones shown, it can no longer run.
+Merge one of an agent's branches into another, or an open merge proposal. The merge is the target's next version: on a branch customers reach, they get it at once. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. Before it reaches customers, a launch check runs the tests required before launch and checks what calls open with. While it runs the answer is status "checking": follow it with get_request, and don't send it again. A blocked check answers "failed" with launchCheck.findings: fix your draft and ask again. The answer, and the request's page, show what preview_merge shows. If either branch gets a new version before it runs, or the settings both changed are no longer the ones shown, it can no longer run.
+
+*Reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
-| `merge` | object | yes | A branch into another, or an open merge proposal, which merges its branch into its target. |
+| `merge` | object or object | yes | A branch into another, or an open merge proposal, which merges its branch into its target. |
 | `archiveSource` | boolean |  | Archive the merged branch afterwards, as the dashboard does unless told not to. Main is never archived. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
@@ -1766,7 +2168,7 @@ Delete something for good: an agent with its conversations, a test on an agent's
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `target` | object | yes |  |
+| `target` | object or object or object or object or object | yes |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `request_outbound_call` — Request outbound call
@@ -1800,7 +2202,7 @@ Call a finished or cancelled batch's failed and unanswered recipients again, as 
 
 Have a WhatsApp account answered by an agent, or by none, as the account's sheet on the WhatsApp page assigns it. From then on the agent answers new messages; the agent it replaces keeps its conversations. It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Calls, launches, numbers and deletions apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. If the account is assigned to another agent before it runs, it can no longer run.
 
-*Overwrites.*
+*Overwrites, reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1816,17 +2218,17 @@ Ask to add a workspace webhook endpoint, change its URL, description, events or 
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `change` | object | yes |  |
+| `change` | object or object or object | yes |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
 ### `request_live_settings` — Request live settings
 
 Change a setting that reaches customers at once, outside any version: the agent's name, its chat widget's look, its Topics settings, an evaluation criterion or a shared analysis library item on the analysis its editor has open, or how its conversations start (the initiation webhook, by header names only; a header's value is a secret a person enters in the dashboard). It runs at once and answers status "applied" with what it did, unless a workspace owner turned off "Agent changes apply at once" in Workspace settings, AI assistants. Then, or when a check stops it (reason says why), it answers "waiting_for_approval" with a link where a person approves or declines it, and nothing changes until they do. The request's page shows the setting before and after. If the setting is changed before it runs, it can no longer run.
 
-*Overwrites.*
+*Overwrites, reaches outside the workspace.*
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `agentId` | string (min length 1, max length 128) | yes | The agent's id, from list_agents. |
-| `setting` | object | yes |  |
+| `setting` | object or object or object or object or object or object | yes |  |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
