@@ -143,7 +143,7 @@ List one agent's website chat, API and phone conversations, newest first, option
 
 ### `get_conversation` — Get conversation
 
-Read one conversation, a call, a chat or a messaging thread (WhatsApp, SMS, Messenger, Instagram or email): its latest messages, a page at a time going back, and its analysis when it has one. agentId is optional when conversationId is unique in the workspace. The first page also says what happened: for a call, its direction, numbers, start, end, length, dialOutcome and result/outcome; for any conversation, the branch and version that answered, workflowPath, variables, evaluations, and toolCalls with executionId, toolId, status, elapsedMs, raw HTTP requestUrl and requestBody, model input, API output and error (call get_tool_executions with executionId for unclipped payloads). Works only where the workspace allows AI assistants to read conversations.
+Read one conversation, a call, a chat or a messaging thread (WhatsApp, SMS, Messenger, Instagram or email): its latest messages, a page at a time going back, and its analysis when it has one. agentId is optional when conversationId is unique in the workspace. The first page also says what happened: for a call, its direction, numbers, start, end, length, dialOutcome and result/outcome; for any conversation, the branch and version that answered, workflowPath, variables, evaluations, and toolCalls with executionId, toolId, status, elapsedMs, raw HTTP requestUrl and requestBody, model input, API output and error (clipped to 4,000 characters inline; call get_tool_executions with executionId for stored payloads up to 16,000 characters). Works only where the workspace allows AI assistants to read conversations.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -614,13 +614,13 @@ Read workspace tool calls and raw HTTP API requests/responses, newest first, 25 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
 | `toolId` | string (min length 1, max length 128) |  | The tool's id, from list_tools or get_conversation. Optional when executionId, conversationId or agentId is given. |
-| `executionId` | string (min length 1, max length 128) |  | One call's id from get_conversation or an earlier page, to read the full raw HTTP request (requestUrl, requestBody), model arguments, API response and error. |
+| `executionId` | string (min length 1, max length 128) |  | One call's id from get_conversation or an earlier page, to read its stored raw HTTP request (requestUrl, requestBody), model arguments, API response and error (each payload capped at 16,000 characters). |
 | `conversationId` | string (min length 1, max length 128) |  | Only calls from this conversation (accepts conversation log id, external id, voice:<room>, or messaging thread id). |
 | `agentId` | string (min length 1, max length 128) |  | Only calls triggered by this agent. |
 | `status` | `all` \| `success` \| `failed` |  | Only calls that succeeded or failed. All when left out. |
 | `from` | string |  | Only calls at or after this ISO 8601 time. |
 | `to` | string |  | Only calls at or before this ISO 8601 time. |
-| `includePayloads` | boolean |  | Include raw requestUrl, requestBody, arguments, response and error on each listed call. Needs the workspace to allow AI assistants to read conversations. |
+| `includePayloads` | boolean |  | Include raw requestUrl, requestBody, arguments, response and error on each listed call (each payload capped at 16,000 characters). Conversation payloads need the workspace to allow AI assistants to read conversations; dashboard tool-test calls remain readable. |
 | `cursor` | string (min length 1, max length 400) |  | The nextCursor of the previous page, for the next one. |
 | `workspaceId` | string (max length 100) |  | Another workspace of yours to act in: an id from list_workspaces, or the org_ id after /dashboard/ in a dashboard link. Left out, the workspace this assistant connected to. |
 
